@@ -1,0 +1,15 @@
+---
+export const prerender = false;
+
+import NotFound from '../components/NotFound.astro';
+import { LISTINGS_CACHE_CONTROL } from '../lib/listings';
+import { lookupOldAddress, pathOfRequest, redirectResponse } from '../lib/oldAddress';
+
+Astro.response.headers.set('Cache-Control', LISTINGS_CACHE_CONTROL);
+const answer = lookupOldAddress(pathOfRequest(Astro.request), Astro.url.search);
+if (answer.answer === 'redirect') return redirectResponse(answer);
+
+Astro.response.status = 404;
+---
+
+<NotFound />

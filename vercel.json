@@ -1,0 +1,98 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "**": false
+    }
+  },
+  "framework": "astro",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "trailingSlash": false,
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [{ "type": "host", "value": "^(www\\.)?duonginvestmentgroup\\.com$" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/properties/:id/detail",
+      "destination": "/properties/:id",
+      "permanent": true
+    },
+    {
+      "source": "/services/stnl-advisory",
+      "destination": "/services/stnl-sales",
+      "permanent": true
+    },
+    {
+      "source": "/services/1031-exchange-buyer-representation",
+      "destination": "/services/1031-exchange-buyer-services",
+      "permanent": true
+    },
+    {
+      "source": "/services/shopping-center-dispositions",
+      "destination": "/services/industrial-investment-sales",
+      "permanent": true
+    },
+    {
+      "source": "/services/shopping-center-advisory",
+      "destination": "/services/industrial-investment-sales",
+      "permanent": true
+    },
+    {
+      "source": "/insights",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/insights/:slug",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/markets",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/markets/:slug",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/recent-closings",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/recent-closings/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/valuation",
+      "destination": "/contact?intent=valuation",
+      "permanent": true
+    },
+    {
+      "source": "/our-team",
+      "destination": "/team",
+      "permanent": true
+    },
+    {
+      "source": "/news-events",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap_index.xml",
+      "destination": "/sitemap-index.xml",
+      "permanent": true
+    }
+  ]
+}

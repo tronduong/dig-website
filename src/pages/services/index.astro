@@ -1,0 +1,263 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageFAQSection from '../../components/PageFAQSection.astro';
+import { services } from '../../data/services';
+import { servicesIndexFaqs, previewFaqs } from '../../data/pageTopicFaqs';
+import { seoForStaticPath } from '../../lib/seo/meta';
+import {
+  breadcrumbSchema,
+  faqPageSchema,
+  globalSchemaGraph,
+  itemListSchema,
+  mergeSchemaGraph,
+  webPageSchema,
+} from '../../lib/seo/schema';
+
+const ROW_TITLE_OVERRIDES: Record<string, string> = {
+  'retail-investment-sales': 'Multi-Tenant Investment Sales',
+};
+
+const servicesSeo = seoForStaticPath('/services');
+const servicesJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({
+    name: servicesSeo.title,
+    description: servicesSeo.description,
+    path: '/services',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+  ]),
+  itemListSchema({
+    name: 'Investment sales services',
+    description: servicesSeo.description,
+    path: '/services',
+    items: services.map((service) => ({
+      name: service.title,
+      url: `/services/${service.slug}`,
+    })),
+  }),
+  faqPageSchema(previewFaqs(servicesIndexFaqs)),
+);
+---
+
+<Layout
+  title={servicesSeo.title}
+  description={servicesSeo.description}
+  canonicalPath="/services"
+  jsonLd={servicesJsonLd}
+>
+  <div class="services-index-page" style="background:#002855;color:#ebf2fa;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;">
+    <section class="svc-hero-section" style="padding:clamp(28px,3.66vw,56px) 0 clamp(32px,4.1vw,62px);border-bottom:1px solid rgba(235,242,250,.14);">
+      <div class="svc-hero-grid" style="max-width:1440px;margin:0 auto;padding:0 clamp(24px,5vw,72px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,4vw,64px);align-items:end;">
+        <div style="border-left:2px solid #f0c040;padding:clamp(10px,1.4vw,20px) 0 0 clamp(24px,3vw,44px);">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;">Advisor Excellence</span>
+          <h1 class="dig-hero dig-section-typewriter" data-typewriter-text="Our Services" data-typewriter-period="false" style="font-weight:900;font-size:clamp(32px,4.5vw,60px);line-height:.98;letter-spacing:-.03em;margin:14px 0 0;">Our Services</h1>
+        </div>
+        <p class="svc-hero-lede" style="font-size:clamp(15px,1.2vw,17px);line-height:1.6;color:rgba(235,242,250,.7);margin:0;padding-left:clamp(24px,3vw,44px);">
+          Specialized investment sales for retail and industrial assets, backed by national buyer reach.
+        </p>
+      </div>
+    </section>
+
+    <style>
+      .dig-svc-index-list { max-width: 1000px; margin: 0 auto; }
+      .dig-svc-card {
+        position: relative; display: flex; align-items: center; justify-content: flex-start;
+        gap: clamp(24px, 2.6vw, 40px); box-sizing: border-box; min-height: 172px;
+        padding: 28px 20px; border-top: 1px solid rgba(235, 242, 250, .14);
+        text-decoration: none; color: inherit;
+      }
+      .dig-svc-bar {
+        position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #f0c040;
+        transform-origin: center; transform: scaleY(0); transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+      }
+      .dig-svc-num {
+        flex: none; font-weight: 900; font-size: clamp(38px, 4.6vw, 60px); line-height: 1;
+        letter-spacing: -.03em; color: rgba(240, 192, 64, .6); transition: color .3s ease;
+        font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; text-align: center; min-width: 1.5em;
+      }
+      .dig-svc-copy { flex: 1 1 auto; min-width: 0; max-width: 640px; }
+      .dig-svc-title { font-weight: 900; font-size: clamp(20px, 2.1vw, 27px); line-height: 1.1; letter-spacing: -.02em; color: #ebf2fa; margin: 0; }
+      .dig-svc-desc { font-size: 15px; line-height: 1.35; color: rgba(235, 242, 250, .72); margin: 8px 0 0; }
+      .dig-svc-explore { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #f0c040; }
+      .dig-svc-explore svg { transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+      .dig-svc-link { color: inherit; text-decoration: none; font-size: inherit; }
+      .dig-svc-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+      .dig-svc-explore { position: relative; z-index: 2; text-decoration: none; }
+      .dig-svc-rowbtn { display: none; }
+      .dig-svc-photo { flex: none; width: clamp(160px, 17vw, 208px); height: 136px; overflow: hidden; background: #001631; }
+      .dig-svc-photo-inner { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .dig-svc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+      .dig-svc-card:hover .dig-svc-bar { transform: scaleY(1); }
+      .dig-svc-card:hover .dig-svc-num { color: #f0c040; }
+      .dig-svc-card:hover .dig-svc-photo img { transform: scale(1.05); }
+      .dig-svc-card:hover .dig-svc-explore svg { transform: translateX(3px); }
+      .dig-svc-card:first-of-type { border-top: 0; }
+      .dig-svc-toggle { display: none; }
+      @media (max-width: 767.98px) {
+        .dig-svc-index-list { display: flex; flex-direction: column; gap: 22px; }
+        .dig-svc-card {
+          display: flex; flex-direction: column; position: relative;
+          padding: 20px 18px; min-height: 0;
+          background: #002855; border-top: 3px solid #f0c040;
+        }
+        .dig-svc-card:first-of-type { border-top: 3px solid #f0c040; }
+        .dig-svc-card:last-of-type { border-bottom: none; }
+        .dig-svc-copy { order: 1; }
+        .dig-svc-photo { order: 2; }
+        .dig-svc-num {
+          position: absolute; left: 18px; top: 25px; text-align: left; min-width: 0;
+          font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
+          letter-spacing: .2em; line-height: 1; color: rgba(240, 192, 64, .8); margin: 0;
+        }
+        .dig-svc-toggle {
+          position: absolute; top: 14px; right: 18px; display: flex;
+          align-items: center; justify-content: center; width: 30px; height: 30px;
+          border: 1px solid rgba(235, 242, 250, .3); border-radius: 50%;
+          color: rgba(235, 242, 250, .7); line-height: 1;
+          transition: transform .3s ease, color .3s ease, border-color .3s ease;
+        }
+        .dig-svc-copy { max-width: none; width: 100%; }
+        .dig-svc-title { font-size: 18px !important; line-height: 1.25; margin: 0; padding-left: 36px; padding-right: 50px; }
+        .dig-hero { font-size: 40px !important; }
+        .svc-faq-heading { font-size: 40px !important; }
+        .dig-svc-desc { font-size: 16px !important; padding-left: 36px; padding-right: 6px; margin-top: 10px; }
+        .svc-faq-answer { font-size: 16px !important; }
+        .dig-svc-explore { padding: 12px 24px 12px 36px; margin-top: 2px; margin-bottom: -12px; min-height: 44px; box-sizing: border-box; }
+        .dig-svc-photo { width: 100%; max-width: none; height: 150px; margin-top: 14px; }
+        .dig-svc-desc, .dig-svc-explore, .dig-svc-photo { display: none; }
+        .dig-svc-link::after { content: none; }
+        .dig-svc-rowbtn {
+          display: block; position: absolute; inset: 0; z-index: 1; width: 100%;
+          margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer;
+        }
+        .dig-svc-card.is-open .dig-svc-desc { display: block; }
+        .dig-svc-card.is-open .dig-svc-explore { display: inline-flex; }
+        .dig-svc-card.is-open .dig-svc-photo { display: none; }
+        .dig-svc-card.is-open .dig-svc-toggle { transform: rotate(90deg); color: #f0c040; border-color: #f0c040; }
+        .svc-hero-grid { grid-template-columns: 1fr !important; align-items: start !important; gap: 16px !important; }
+        .svc-hero-lede { line-height: 1.35 !important; font-size: 16px !important; }
+        .svc-hero-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+        .svc-list-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dig-svc-bar, .dig-svc-photo img, .dig-svc-explore svg { transition: none !important; }
+        .dig-svc-card:hover .dig-svc-photo img { transform: none; }
+      }
+    </style>
+
+    <section class="svc-list-section" style="padding:clamp(28px,3.5vw,48px) 0 clamp(28px,4.5vw,56px);border-bottom:1px solid rgba(235,242,250,.14);background:#001631;">
+      <div style="max-width:1440px;margin:0 auto;padding:0 clamp(24px,5vw,72px);">
+        <div class="dig-svc-index-list" style="position:relative;">
+          {services.map((service, idx) => {
+            const label = ROW_TITLE_OVERRIDES[service.slug] ?? service.title;
+            const num = String(idx + 1).padStart(2, '0');
+            return (
+              <div class="dig-svc-card" data-svc-idx={idx}>
+                <span class="dig-svc-bar"></span>
+                <span class="dig-svc-num">{num}</span>
+                <div class="dig-svc-photo">
+                  <div class="dig-svc-photo-inner">
+                    <img src={`/${service.heroImage}`} alt={service.title} loading="lazy" decoding="async" />
+                  </div>
+                </div>
+                <div class="dig-svc-copy">
+                  <h2 class="dig-svc-title"><a class="dig-svc-link" href={`/services/${service.slug}`}>{label}</a></h2>
+                  <button type="button" class="dig-svc-rowbtn" aria-expanded="false" aria-controls={`svc-desc-${service.slug}`}><span class="sr-only">More about {label}</span></button>
+                  <p class="dig-svc-desc" id={`svc-desc-${service.slug}`}>{service.hook}</p>
+                  <a class="dig-svc-explore" href={`/services/${service.slug}`} aria-label={`Explore ${label}`}>Explore <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="#f0c040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+                </div>
+                <span class="dig-svc-toggle" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <PageFAQSection
+      title="Frequently Asked Questions"
+      items={previewFaqs(servicesIndexFaqs)}
+    />
+
+    <script is:inline>
+
+      (function () {
+        var headings = document.querySelectorAll('.dig-section-typewriter');
+        if (!headings.length) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var typed = new WeakSet();
+        var wrappers = new WeakMap();
+        var periods = new WeakMap();
+
+        headings.forEach(function (h) {
+          var hasPeriod = h.getAttribute('data-typewriter-period') === 'true';
+          h.innerHTML = '';
+          var wrapper = document.createElement('span');
+          h.appendChild(wrapper);
+          wrappers.set(h, wrapper);
+          if (hasPeriod) {
+            var period = document.createElement('span');
+            period.style.cssText = 'color:#f0c040;opacity:0;transition:opacity .25s ease;';
+            period.textContent = '.';
+            h.appendChild(period);
+            periods.set(h, period);
+          }
+        });
+
+        function typeOne(h) {
+          if (typed.has(h)) return;
+          typed.add(h);
+          var text = h.getAttribute('data-typewriter-text') || '';
+          var wrapper = wrappers.get(h);
+          var period = periods.get(h);
+          var i = 0;
+          function tick() {
+            if (i >= text.length) {
+              if (period) period.style.opacity = '1';
+              return;
+            }
+            wrapper.appendChild(document.createTextNode(text[i]));
+            i++;
+            setTimeout(tick, 28 + Math.random() * 25);
+          }
+          setTimeout(tick, 80);
+        }
+
+        function checkOnView() {
+          var vh = window.innerHeight;
+          headings.forEach(function (h) {
+            if (typed.has(h)) return;
+            var r = h.getBoundingClientRect();
+            if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+          });
+        }
+        checkOnView();
+        window.addEventListener('scroll', checkOnView, { passive: true });
+        window.addEventListener('resize', checkOnView);
+      })();
+
+      (function () {
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.dig-svc-card'));
+        cards.forEach(function (card) {
+          var btn = card.querySelector('.dig-svc-rowbtn');
+          if (!btn) return;
+          btn.addEventListener('click', function () {
+            var willOpen = !card.classList.contains('is-open');
+            cards.forEach(function (c) {
+              c.classList.remove('is-open');
+              var b = c.querySelector('.dig-svc-rowbtn');
+              if (b) b.setAttribute('aria-expanded', 'false');
+            });
+            if (willOpen) {
+              card.classList.add('is-open');
+              btn.setAttribute('aria-expanded', 'true');
+            }
+          });
+        });
+      })();
+    </script>
+  </div>
+</Layout>

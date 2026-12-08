@@ -1,0 +1,175 @@
+---
+import { Navbar, Footer } from '../components/layout/Layout';
+import JsonLd from '../components/seo/JsonLd.astro';
+import GoogleAnalyticsEventTracking from '../components/seo/GoogleAnalyticsEventTracking.astro';
+import {
+  absoluteUrl,
+  canonicalUrl,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE_PATH,
+  GA_MEASUREMENT_ID,
+  PRODUCTION_SITE_HOSTS,
+  SITE_NAME,
+} from '../lib/seo/site';
+import type { JsonLd as JsonLdGraph } from '../lib/seo/schema';
+import '../index.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  robots?: string;
+  jsonLd?: JsonLdGraph | JsonLdGraph[];
+}
+
+const {
+  title,
+  description = DEFAULT_DESCRIPTION,
+  canonicalPath = Astro.url.pathname.replace(/\/$/, '') || '/',
+  ogImage = DEFAULT_OG_IMAGE_PATH,
+  noindex = false,
+  robots,
+  jsonLd,
+} = Astro.props;
+
+const requestOrigin = Astro.url.origin;
+const canonical = canonicalUrl(canonicalPath, requestOrigin);
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : absoluteUrl(ogImage, requestOrigin);
+const robotsContent = robots ?? (noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large');
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#002855" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <meta name="author" content={SITE_NAME} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <meta name="ai-content-declaration" content="human-authored" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    {jsonLd && <JsonLd data={jsonLd} />}
+  </head>
+  <body class:list={["page-site", "bg-background text-foreground transition-colors duration-300 antialiased selection:bg-primary/30"]}>
+    <a href="#main-content" class="dig-skip-link">Skip to content</a>
+    <div class="site-shell flex flex-col min-h-screen">
+      <Navbar client:load />
+      <main id="main-content" tabindex="-1" class="site-main flex-grow">
+        <slot />
+      </main>
+      <Footer client:load />
+    </div>
+
+    <style is:global>
+      .dig-skip-link {
+        position: absolute;
+        left: 0.75rem;
+        top: -4rem;
+        z-index: 1000;
+        padding: 0.75rem 1.25rem;
+        background: #f0c040;
+        color: #002855;
+        font-weight: 800;
+        font-size: 0.8125rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      .dig-skip-link:focus,
+      .dig-skip-link:focus-visible {
+        top: 0.75rem;
+      }
+      :focus-visible {
+        outline: 2px solid #f0c040;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px #002855;
+      }
+      .site-main:focus,
+      .site-main:focus-visible {
+        outline: none;
+        box-shadow: none;
+      }
+    </style>
+
+    <script is:inline>
+      function bindPageFaqAccordionGroups() {
+        document.querySelectorAll('[data-faq-group]').forEach((group) => {
+          const detailsItems = group.querySelectorAll('[data-faq-item]');
+          detailsItems.forEach((item) => {
+            if (item.dataset.faqAccordionBound === '1') return;
+            item.dataset.faqAccordionBound = '1';
+            item.addEventListener('toggle', () => {
+              if (!(item instanceof HTMLDetailsElement) || !item.open) return;
+              detailsItems.forEach((other) => {
+                if (other !== item && other instanceof HTMLDetailsElement) other.open = false;
+              });
+            });
+          });
+        });
+      }
+      bindPageFaqAccordionGroups();
+      document.addEventListener('astro:page-load', bindPageFaqAccordionGroups);
+    </script>
+
+    <script>
+      import { loadGaOnIndexableHost } from '../lib/seo/ga';
+      loadGaOnIndexableHost<HTMLScriptElement>(window, document, import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
+    </script>
+    {GA_MEASUREMENT_ID && <GoogleAnalyticsEventTracking />}
+
+    {
+      import.meta.env.DEV && (
+        <script
+          is:inline
+          define:vars={{ productionHosts: [...PRODUCTION_SITE_HOSTS] }}
+        >
+          document.addEventListener(
+            'click',
+            (event) => {
+              const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+              if (!(anchor instanceof HTMLAnchorElement)) return;
+              if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                try {
+                  const targetUrl = new URL(anchor.href);
+                  if (productionHosts.includes(targetUrl.hostname)) {
+                    event.preventDefault();
+                    window.location.assign(
+                      `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`,
+                    );
+                  }
+                } catch {
+                }
+              }
+            },
+            true,
+          );
+        </script>
+      )
+    }
+  </body>
+</html>

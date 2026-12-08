@@ -1,0 +1,790 @@
+---
+import PropertyHeroGallery from './PropertyHeroGallery';
+import { highlightRuns, splitHighlights } from '../lib/listingFile';
+import { headlineCells, isLongPrice, type Listing } from '../lib/listingTypes';
+import { listingAgentCards } from '../lib/listingAgents';
+import { displayListingTitle, splitListingTitle } from '../lib/listingTitle';
+
+interface Props {
+  property: Listing;
+}
+
+const { property } = Astro.props;
+const galleryImages = property.images && property.images.length > 0 ? property.images : [property.image];
+const { heroes: topHighlights, sections: moreHighlightSections } = splitHighlights(property.highlights ?? []);
+const headlineFigures = headlineCells(property);
+const listingTitleDisplay = displayListingTitle(property.title);
+const titleParts = splitListingTitle(property.title);
+const omDownload = `OM-${property.id}.pdf`;
+const advisorCards = listingAgentCards(property);
+const manyBrokers = advisorCards.length > 1;
+const inEscrow = property.status === 'In Escrow';
+---
+
+<div class="property-omdemo-root">
+
+  <section class="property-omdemo-topbar">
+    <div class="property-omdemo-topbar-inner max-w-6xl mx-auto px-6">
+      <div class="property-omdemo-titleblock">
+        <h1 class="property-omdemo-title dig-hero dig-section-typewriter" data-typewriter-text={titleParts.head} data-typewriter-period="false">{titleParts.head}</h1>
+        {titleParts.sub && <p class="property-omdemo-subtitle">{titleParts.sub}</p>}
+      </div>
+      <div class="property-omdemo-meta">
+        <a href="/properties" class="property-omdemo-back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+          Back to Listings
+        </a>
+        {property.address && <span class="property-omdemo-address">{property.address}</span>}
+      </div>
+    </div>
+  </section>
+
+  <section class="property-omdemo-hero">
+    <div class="property-omdemo-hero-inner max-w-6xl mx-auto px-6">
+      <div class="property-omdemo-gallery">
+        <PropertyHeroGallery client:load images={galleryImages} title={listingTitleDisplay} variant="omDemo" />
+        {inEscrow && <span class="dig-escrow-tag">In Escrow</span>}
+      </div>
+      {property.address && <p class="property-omdemo-address-under">{property.address}</p>}
+
+      <div class="property-omdemo-underlay">
+
+        <div class="property-omdemo-identity">
+          {advisorCards.length > 0 && (
+            <div class={`property-omdemo-brokers${manyBrokers ? ' has-many' : ''}`} data-broker-slider>
+              {manyBrokers && (
+                <button type="button" class="property-omdemo-broker-arrow is-prev" aria-label="Previous broker" data-broker-prev hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+                </button>
+              )}
+              {manyBrokers && (
+                <button type="button" class="property-omdemo-broker-arrow is-next" aria-label="Next broker" data-broker-next hidden>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                </button>
+              )}
+              <span class="property-omdemo-brokers-label">Exclusively Listed By</span>
+              <div class="property-omdemo-broker-window">
+                <div class="property-omdemo-broker-track" data-broker-track>
+                  {advisorCards.map((b, i) => (
+                    <div class="property-omdemo-broker" data-broker-slide aria-hidden={manyBrokers && i > 0 ? 'true' : undefined}>
+                      <img class="property-omdemo-broker-photo" src={b.image} alt={b.name} referrerpolicy="no-referrer" />
+                      <div class="property-omdemo-broker-body">
+                        <span class="property-omdemo-broker-name">{b.name}</span>
+                        <span class="property-omdemo-broker-role">{b.role}</span>
+                        <button type="button" class="property-omdemo-broker-toggle" aria-expanded="false" aria-controls={`broker-more-${i}`} data-broker-toggle>
+                          Contact info
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                        </button>
+                        <span class="property-omdemo-broker-more" id={`broker-more-${i}`}>
+                          <span class="property-omdemo-broker-contact">
+                            <a href={`tel:${b.phone.replace(/\D/g, '')}`}>{b.phone}</a>
+                            <a href={`mailto:${b.email}`}>{b.email}</a>
+                          </span>
+                          {b.license && <span class="property-omdemo-broker-license">License: {b.license}</span>}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {manyBrokers && (
+                <div class="property-omdemo-broker-dots" aria-hidden="true" hidden data-broker-dots>
+                  {advisorCards.map((_, i) => <span class={`property-omdemo-broker-dot${i === 0 ? ' is-active' : ''}`}></span>)}
+                </div>
+              )}
+            </div>
+          )}
+
+          <a href={property.pdfUrl} download={omDownload} target="_blank" rel="noopener" class="property-omdemo-cta">
+            Offering Memorandum
+          </a>
+        </div>
+
+        <div class="property-omdemo-stats" style={`--figure-count:${headlineFigures.length}`}>
+          {headlineFigures.map((spec) => (
+            <div class="property-omdemo-stat">
+              <span class="property-omdemo-stat-inner">
+                {spec.custom ? (
+                  <span class="property-omdemo-stat-label is-custom"><span class="property-omdemo-stat-clamp">{spec.label}</span></span>
+                ) : (
+                  <span class="property-omdemo-stat-label">{spec.label}</span>
+                )}
+                <span class:list={['property-omdemo-stat-value', { 'is-long': isLongPrice(spec) }]}>{spec.head}</span>
+                {spec.sub && <span class="property-omdemo-stat-sub">{spec.sub}</span>}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {topHighlights.length > 0 && (
+          <div class="property-omdemo-highlights">
+            <span class="property-omdemo-section-label">Investment Highlights</span>
+            <div class="property-omdemo-highlight-list">
+              {topHighlights.map((point) => (
+                <div class="property-omdemo-highlight">
+                  <span class="property-omdemo-highlight-mark" aria-hidden="true"></span>
+                  <span class="property-omdemo-highlight-text">{highlightRuns(point).map((run) => (run.bold ? <strong>{run.text}</strong> : run.text))}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {moreHighlightSections.length > 0 && (
+          <div class="property-omdemo-groups">
+            {moreHighlightSections.map((section) => (
+              <details class="property-omdemo-group" name="listing-highlights" data-highlight-group>
+                <summary class="property-omdemo-group-summary">
+                  <span class="property-omdemo-group-plus" aria-hidden="true">+</span>
+                  <h2 class="property-omdemo-group-title">{section.heading}</h2>
+                </summary>
+                <ul class="property-omdemo-group-bullets">
+                  {section.bullets.map((bullet) => <li>{highlightRuns(bullet).map((run) => (run.bold ? <strong>{run.text}</strong> : run.text))}</li>)}
+                </ul>
+              </details>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <div class="property-omdemo-footer">
+    <div class="property-omdemo-footer-inner max-w-6xl mx-auto px-6">
+      <a href="/properties" class="property-omdemo-footer-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+        Back to Listings
+      </a>
+      {property.brokerOfRecord && (
+        <span class="property-omdemo-footer-bor">
+          Broker of Record: {property.brokerOfRecord.replace(/\s*\|\s*/g, ' · ')}
+        </span>
+      )}
+    </div>
+  </div>
+
+</div>
+
+<style>
+
+  .property-omdemo-root {
+    background: #002855;
+    color: #ebf2fa;
+    min-height: 100vh;
+  }
+
+  .property-omdemo-topbar { background: #002855; }
+  .property-omdemo-topbar-inner {
+    padding-top: 20px;
+    padding-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .property-omdemo-titleblock {
+    border-left: 2px solid #f0c040;
+    padding-left: 24px;
+    min-width: 0;
+  }
+  .property-omdemo-title {
+    margin: 0;
+    font-weight: 900;
+    font-size: clamp(1.5rem, 2.2vw + 0.5rem, 2.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: #ebf2fa;
+  }
+  .property-omdemo-subtitle {
+    margin: 10px 0 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: rgba(235, 242, 250, 0.85);
+  }
+  .property-omdemo-meta { display: flex; flex-direction: column-reverse; gap: 8px; min-width: 0; align-items: flex-start; }
+  .property-omdemo-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    line-height: 1.6;
+    text-transform: uppercase;
+    color: rgba(235, 242, 250, 0.8);
+    transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .property-omdemo-back:hover { color: #f0c040; }
+  .property-omdemo-address {
+    font-size: 16px;
+    line-height: 1.75;
+    color: rgba(235, 242, 250, 0.8);
+  }
+  .property-omdemo-address-under { display: none; }
+  @media (max-width: 1023.98px) {
+    .property-omdemo-meta .property-omdemo-address { display: none; }
+    .property-omdemo-address-under {
+      display: block;
+      margin: 0;
+      padding: 10px 0 0;
+      text-align: center;
+      font-size: 14px !important;
+      line-height: 1.4 !important;
+      color: rgba(235, 242, 250, 0.8);
+    }
+  }
+
+  .property-omdemo-hero { background: #002855; }
+  .property-omdemo-hero-inner { padding-top: 0; padding-bottom: 64px; }
+  .property-omdemo-gallery {
+    position: relative;
+    margin-left: -24px;
+    margin-right: -24px;
+  }
+  .property-omdemo-gallery :global(.property-hero-gallery),
+  .property-omdemo-gallery :global(.property-hero-gallery-main) {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .property-omdemo-gallery :global(.property-hero-gallery-main) { aspect-ratio: 3 / 2; }
+
+  .property-omdemo-underlay { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
+  .property-omdemo-identity { display: flex; flex-direction: column; gap: 12px; min-width: 0; order: 2; }
+  .property-omdemo-stats { order: 1; }
+  .property-omdemo-highlights { order: 3; }
+  .property-omdemo-groups { order: 4; margin-top: -24px; }
+
+  .property-omdemo-brokers {
+    position: relative;
+    background: #001c3f;
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    padding: 20px 28px;
+  }
+  .property-omdemo-brokers-label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: #f0c040;
+  }
+  .property-omdemo-broker-window { overflow: hidden; margin-top: 14px; }
+  .property-omdemo-broker-track { display: flex; flex-direction: column; gap: 18px; }
+  .property-omdemo-brokers.is-sliding .property-omdemo-broker-track {
+    flex-direction: row;
+    gap: 0;
+    transition: transform 0.35s ease;
+  }
+  .property-omdemo-brokers.is-sliding .property-omdemo-broker { flex: 0 0 100%; }
+  .property-omdemo-broker {
+    min-width: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .property-omdemo-broker-photo {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    background: #002855;
+    border: 1px solid rgba(235, 242, 250, 0.14);
+  }
+  .property-omdemo-broker-body { display: flex; flex-direction: column; min-width: 0; }
+  .property-omdemo-broker-name {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: #ebf2fa;
+  }
+  .property-omdemo-broker-role {
+    font-size: 12px;
+    line-height: 1.375;
+    color: rgba(235, 242, 250, 0.75);
+    margin-top: 3px;
+  }
+  .property-omdemo-broker-contact,
+  .property-omdemo-broker-license {
+    font-size: 12px;
+    line-height: 1.35;
+    color: rgba(235, 242, 250, 0.9);
+  }
+  .property-omdemo-broker-contact { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+  .property-omdemo-broker-contact a {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    width: fit-content;
+    word-break: break-word;
+    border-bottom: 1px solid rgba(240, 192, 64, 0.4);
+    transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .property-omdemo-broker-contact a:hover { color: #f0c040; border-bottom-color: #f0c040; }
+  .property-omdemo-broker-license { margin-top: 4px; }
+  .property-omdemo-broker-more { display: flex; flex-direction: column; }
+  .property-omdemo-broker-toggle { display: none; }
+  @media (max-width: 767.98px) {
+    .property-omdemo-broker-toggle {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      position: relative; margin-top: 3px; padding: 0; border: 0; background: transparent; cursor: pointer; line-height: 1.3;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+      color: #f0c040;
+    }
+    .property-omdemo-broker-toggle::before { content: ''; position: absolute; inset: -15px -8px; }
+    .property-omdemo-broker-toggle svg { transition: transform .2s ease; }
+    .property-omdemo-broker-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .property-omdemo-broker-more { display: none; }
+    .property-omdemo-broker-toggle[aria-expanded="true"] + .property-omdemo-broker-more { display: flex; }
+    .property-omdemo-broker-more .property-omdemo-broker-contact { margin-top: 2px; }
+  }
+  .property-omdemo-broker-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #001631;
+    border: 0.8px solid rgba(235, 242, 250, 0.3);
+    color: #ebf2fa;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 3;
+    transition: border-color 0.3s ease, color 0.3s ease;
+  }
+  .property-omdemo-broker-arrow[hidden] { display: none; }
+  .property-omdemo-broker-arrow:hover { border-color: #f0c040; color: #f0c040; }
+  .property-omdemo-broker-arrow:focus-visible { outline: 2px solid #f0c040; outline-offset: 3px; }
+  .property-omdemo-broker-arrow.is-prev { left: -22px; }
+  .property-omdemo-broker-arrow.is-next { right: -22px; }
+  .property-omdemo-broker-dots {
+    position: absolute;
+    top: 20px;
+    right: 28px;
+    height: 16.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .property-omdemo-broker-dots[hidden] { display: none; }
+  .property-omdemo-broker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(235, 242, 250, 0.3);
+    transition: background 0.3s ease;
+  }
+  .property-omdemo-broker-dot.is-active { background: #f0c040; }
+
+  .property-omdemo-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 50px;
+    background: #f0c040;
+    color: #002855;
+    border: 2px solid #f0c040;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  .property-omdemo-cta:hover { background: transparent; color: #f0c040; }
+  .property-omdemo-cta:active { transform: translateY(1px); }
+
+  .property-omdemo-stats {
+    container-type: inline-size;
+    --stat-columns: 2;
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    background: #001c3f;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    row-gap: 0;
+  }
+  .property-omdemo-stat {
+    padding: 18px 8px;
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+  .property-omdemo-stat-inner {
+    grid-row: span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .property-omdemo-stat-label {
+    min-height: calc(2 * 11px * 1.3);
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    max-width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: rgba(235, 242, 250, 0.7);
+  }
+  .property-omdemo-stat-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
+  }
+  .property-omdemo-stat-value {
+    justify-self: unsafe center;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #f0c040;
+    white-space: nowrap;
+  }
+  .property-omdemo-stat-value.is-long { font-size: clamp(17px, calc((100cqi / var(--stat-columns) - 4px) / 6.2), 20px); }
+  .property-omdemo-stat-sub {
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.25;
+    color: rgba(235, 242, 250, 0.55);
+  }
+
+  .property-omdemo-section-label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: #f0c040;
+  }
+  .property-omdemo-highlight-list { margin-top: 16px; }
+  .property-omdemo-highlight {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    align-content: center;
+    box-sizing: border-box;
+    min-height: 58px;
+    padding: 14px 0;
+    overflow: hidden;
+    border-top: 1px solid rgba(235, 242, 250, 0.14);
+  }
+  .property-omdemo-highlight-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 25.5px;
+  }
+  .property-omdemo-highlight-mark::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #f0c040;
+  }
+  .property-omdemo-highlight-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: rgba(235, 242, 250, 0.95);
+    text-wrap: pretty;
+  }
+  .property-omdemo-highlight-text strong { font-weight: 900; }
+
+  .property-omdemo-groups { border-bottom: 1px solid rgba(235, 242, 250, 0.14); }
+  .property-omdemo-group { border-top: 1px solid rgba(235, 242, 250, 0.14); }
+  .property-omdemo-group-summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 58px;
+    padding: 14px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .property-omdemo-group-summary::-webkit-details-marker { display: none; }
+  .property-omdemo-group-summary:focus-visible { outline: 2px solid #f0c040; outline-offset: 4px; }
+  .property-omdemo-group-plus {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(235, 242, 250, 0.3);
+    color: rgba(235, 242, 250, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: transform 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+  .property-omdemo-group[open] .property-omdemo-group-plus { transform: rotate(45deg); border-color: #f0c040; color: #f0c040; }
+  .property-omdemo-group-summary:hover .property-omdemo-group-plus { border-color: rgba(235, 242, 250, 0.6); }
+  .property-omdemo-group-title {
+    margin: 0;
+    font-size: 17px !important;
+    font-weight: 800;
+    line-height: 1.3 !important;
+    letter-spacing: 0;
+    color: #f0c040;
+    transition: color 0.3s ease;
+  }
+  .property-omdemo-group-summary:hover .property-omdemo-group-title { color: #ffd45c; }
+  .property-omdemo-group-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0 0 20px 64px;
+    list-style: disc;
+    font-size: 15px;
+    line-height: 1.55;
+    color: rgba(235, 242, 250, 0.86);
+  }
+  .property-omdemo-group-bullets li::marker { color: #f0c040; }
+  .property-omdemo-group-bullets strong { color: #ebf2fa; font-weight: 700; }
+
+  .property-omdemo-footer { background: #001631; }
+  .property-omdemo-footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .property-omdemo-footer-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #ebf2fa;
+    transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .property-omdemo-footer-back:hover { color: #f0c040; }
+  .property-omdemo-footer-bor {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    color: rgba(235, 242, 250, 0.7);
+    text-align: center;
+  }
+
+  @media (max-width: 767.98px) {
+    .property-omdemo-title { font-size: 28px !important; line-height: 1.08 !important; }
+    .property-omdemo-address { font-size: 14px !important; line-height: 1.35 !important; }
+    .property-omdemo-subtitle { font-size: 14px !important; line-height: 1.35 !important; }
+    .property-omdemo-highlight-text { font-size: 16px !important; line-height: 1.4 !important; }
+    .property-omdemo-highlight { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .property-omdemo-highlight-mark { display: none; }
+    .property-omdemo-group-bullets li { font-size: 16px !important; line-height: 1.4 !important; }
+    .property-omdemo-group-title { font-size: 16px !important; line-height: 1.4 !important; }
+  }
+
+  @media (max-width: 1023.98px) {
+    .property-omdemo-back { align-self: flex-start; min-height: 44px; font-size: 9.5px; gap: 7px; }
+    .property-omdemo-back svg { width: 12px; height: 12px; }
+    .property-omdemo-footer-back { min-height: 48px; }
+    .property-omdemo-footer-bor { order: -1; }
+    .property-omdemo-footer-inner { gap: 12px; padding-top: 20px; padding-bottom: 20px; }
+    .property-omdemo-meta { gap: 0; order: -1; }
+    .property-omdemo-topbar-inner { padding-top: 8px !important; padding-bottom: 16px !important; gap: 8px !important; }
+  }
+
+  @media (min-width: 1024px) {
+    .property-omdemo-topbar-inner {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px 48px;
+    }
+    .property-omdemo-titleblock { padding-left: 40px; }
+    .property-omdemo-meta { flex-direction: column; align-items: flex-end; text-align: right; flex: none; }
+    .property-omdemo-footer-inner { flex-direction: row; }
+
+    .property-omdemo-root { --omdemo-photo-w: 78.2%; }
+    .property-omdemo-gallery { width: var(--omdemo-photo-w); margin-left: auto; margin-right: auto; }
+
+    .property-omdemo-underlay {
+      display: flow-root;
+      margin-top: -99px;
+      position: relative;
+      z-index: 2;
+      padding-left: calc((100% - var(--omdemo-photo-w)) / 2);
+      padding-right: 40px;
+    }
+    .property-omdemo-identity { float: right; width: 332px; margin: 0 0 24px 40px; }
+    .property-omdemo-stats {
+      margin-top: 115px;
+      grid-template-columns: repeat(var(--figure-count, 4), minmax(0, 1fr));
+      --stat-columns: var(--figure-count, 4);
+    }
+    .property-omdemo-stat { padding: 14px 10px; }
+    .property-omdemo-stat + .property-omdemo-stat { border-left: 1px solid rgba(235, 242, 250, 0.14); }
+    .property-omdemo-highlights { margin-top: 58px; }
+    .property-omdemo-section-label { font-size: 15px; }
+    .property-omdemo-groups { clear: both; margin-top: 0; }
+  }
+
+  .property-omdemo-gallery :global(.property-hero-gallery-zoom img) { transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .property-omdemo-gallery :global(.property-hero-gallery-zoom:hover img) { transform: scale(1.02); }
+  .property-omdemo-back svg,
+  .property-omdemo-footer-back svg { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .property-omdemo-back:hover svg,
+  .property-omdemo-footer-back:hover svg { transform: translateX(-4px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .property-omdemo-back,
+    .property-omdemo-cta,
+    .property-omdemo-broker-contact a,
+    .property-omdemo-back svg,
+    .property-omdemo-footer-back svg,
+    .property-omdemo-group-plus,
+    .property-omdemo-group-title,
+    .property-omdemo-broker-arrow,
+    .property-omdemo-broker-dot,
+    .property-omdemo-brokers.is-sliding .property-omdemo-broker-track,
+    .property-omdemo-gallery :global(.property-hero-gallery-zoom img) { transition: none; }
+    .property-omdemo-cta:active,
+    .property-omdemo-back:hover svg,
+    .property-omdemo-footer-back:hover svg,
+    .property-omdemo-gallery :global(.property-hero-gallery-zoom:hover img) { transform: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-broker-slider].has-many').forEach((box) => {
+    const track = box.querySelector<HTMLElement>('[data-broker-track]');
+    const slides = Array.from(box.querySelectorAll<HTMLElement>('[data-broker-slide]'));
+    const prev = box.querySelector<HTMLButtonElement>('[data-broker-prev]');
+    const next = box.querySelector<HTMLButtonElement>('[data-broker-next]');
+    const dots = box.querySelector<HTMLElement>('[data-broker-dots]');
+    if (!track || slides.length < 2 || !prev || !next || !dots) return;
+    const dotEls = Array.from(dots.children);
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + slides.length) % slides.length;
+      track.style.transform = `translateX(-${at * 100}%)`;
+      slides.forEach((slide, n) => {
+        slide.setAttribute('aria-hidden', n === at ? 'false' : 'true');
+        slide.querySelectorAll('a').forEach((a) => (n === at ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+      });
+      dotEls.forEach((dot, n) => dot.classList.toggle('is-active', n === at));
+    };
+    box.classList.add('is-sliding');
+    prev.hidden = false;
+    next.hidden = false;
+    dots.hidden = false;
+    prev.addEventListener('click', () => show(at - 1));
+    next.addEventListener('click', () => show(at + 1));
+    let touchX = 0;
+    let touchY = 0;
+    box.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchX;
+      const dy = e.changedTouches[0].clientY - touchY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) show(dx < 0 ? at + 1 : at - 1);
+    }, { passive: true });
+    show(0);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-broker-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.setAttribute('aria-expanded', btn.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+    });
+  });
+
+  const groups = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-highlight-group]'));
+  groups.forEach((group) =>
+    group.addEventListener('toggle', () => {
+      if (group.open) groups.forEach((other) => other !== group && (other.open = false));
+    }),
+  );
+</script>
+
+<script is:inline>
+  (function () {
+    var headings = document.querySelectorAll('.property-omdemo-root .dig-section-typewriter');
+    if (!headings.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var typed = new WeakSet();
+    var wrappers = new WeakMap();
+
+    headings.forEach(function (h) {
+      var text = h.getAttribute('data-typewriter-text') || '';
+      if (!text) return;
+      h.innerHTML = '';
+      var wrapper = document.createElement('span');
+      h.appendChild(wrapper);
+      wrappers.set(h, wrapper);
+    });
+
+    function typeOne(h) {
+      if (typed.has(h)) return;
+      var wrapper = wrappers.get(h);
+      if (!wrapper) return;
+      typed.add(h);
+      var text = h.getAttribute('data-typewriter-text') || '';
+      var i = 0;
+      function tick() {
+        if (i >= text.length) return;
+        wrapper.appendChild(document.createTextNode(text[i]));
+        i++;
+        setTimeout(tick, 28 + Math.random() * 25);
+      }
+      setTimeout(tick, 80);
+    }
+
+    function checkOnView() {
+      var vh = window.innerHeight;
+      headings.forEach(function (h) {
+        if (typed.has(h)) return;
+        var r = h.getBoundingClientRect();
+        if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+      });
+    }
+
+    checkOnView();
+    window.addEventListener('scroll', checkOnView, { passive: true });
+    window.addEventListener('resize', checkOnView);
+    window.setTimeout(function () {
+      headings.forEach(function (h) {
+        var wrapper = wrappers.get(h);
+        if (wrapper && !wrapper.textContent) {
+          wrapper.textContent = h.getAttribute('data-typewriter-text') || '';
+          typed.add(h);
+        }
+      });
+    }, 3000);
+  })();
+</script>

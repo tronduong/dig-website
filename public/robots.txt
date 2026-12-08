@@ -1,0 +1,30 @@
+User-agent: *
+Allow: /
+
+# Lead / duplicate routes
+# (The OM page is not listed here on purpose: a crawler blocked from a page never reads its
+# noindex, so the page sends noindex itself, in a tag and in an X-Robots-Tag header.)
+Disallow: /alternate-home-page
+Disallow: /properties/*/detail
+Disallow: /api/
+
+Sitemap: https://duonginvestmentgroup.com/sitemap-index.xml
+
+# AI crawlers — same allow rules; see /llms.txt for site summary
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /

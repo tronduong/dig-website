@@ -1,0 +1,10 @@
+---
+export const prerender = false;
+
+import { pathOfRequest } from '../lib/oldAddress';
+
+if (/^\/500\/?$/.test(pathOfRequest(Astro.request))) {
+  return Astro.rewrite('/404');
+}
+return new Response(null, { status: 500 });
+---

@@ -1,0 +1,358 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { seoForStaticPath } from '../lib/seo/meta';
+import { breadcrumbSchema, globalSchemaGraph, mergeSchemaGraph, webPageSchema } from '../lib/seo/schema';
+
+const aboutSeo = seoForStaticPath('/about');
+const aboutJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({ name: aboutSeo.title, description: aboutSeo.description, path: '/about' }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'About M&M', path: '/about' },
+  ]),
+);
+
+const stats = [
+  { value: '$50B+', label: 'Transaction Volume' },
+  { value: '8,818', label: 'Investment Sales Closed' },
+  { value: '80+', label: 'Offices, U.S. & Canada' },
+];
+
+const platform = [
+  {
+    num: '01',
+    eyebrow: 'Investment Sales',
+    title: 'Specialists by Product Type',
+    desc: 'Assignments are priced and marketed by agents who transact in that property type every week.',
+  },
+  {
+    num: '02',
+    eyebrow: 'MNet',
+    title: 'Listings Circulate Firmwide First',
+    desc: 'New inventory reaches every agent in the firm before it reaches the open market.',
+  },
+  {
+    num: '03',
+    eyebrow: 'Capital Markets',
+    title: 'Debt Sourced Alongside the Sale',
+    desc: "Financing is placed for the buyer during negotiation, which keeps escrow on the seller's timeline.",
+  },
+  {
+    num: '04',
+    eyebrow: 'Research and Advisory',
+    title: 'Built From Closed Transactions',
+    desc: "Pricing recommendations come off the firm's own deal flow, not aggregated listing data.",
+  },
+  {
+    num: '05',
+    eyebrow: '1031 Exchange',
+    title: 'A Desk Built for the Clock',
+    desc: 'Replacement property access across all 80+ offices, including inventory not yet publicly marketed.',
+  },
+  {
+    num: '06',
+    eyebrow: 'Institutional Property Advisors',
+    title: 'Institutional Depth, Same Team',
+    desc: 'IPA brings portfolio and major-asset coverage into the assignment without reassigning the seller.',
+  },
+];
+---
+
+<Layout
+  title={aboutSeo.title}
+  description={aboutSeo.description}
+  canonicalPath="/about"
+  jsonLd={aboutJsonLd}
+>
+  <div class="mm-page page-about min-h-screen" style="background:#001631;">
+    <header class="mm-hero" style="background:#002855;padding:clamp(28px,3.66vw,56px) 0 clamp(32px,4.1vw,63px);">
+      <div class="mm-hero-inner mm-two-col container mx-auto px-6">
+        <div class="mm-hero-headwrap" style="border-left:2px solid #f0c040;padding:clamp(10px,1.4vw,20px) 0 0 clamp(24px,3vw,44px);">
+          <span class="mm-hero-eyebrow">The Marcus &amp; Millichap Platform</span>
+          <h1 class="mm-hero-title dig-hero dig-section-typewriter" data-typewriter-text="Reach Beyond the Local Market" data-typewriter-period="false">Reach Beyond the Local Market</h1>
+        </div>
+        <p class="mm-hero-lede">
+          Marcus &amp; Millichap is one of the largest investment sales brokerages in North America, with specialists in 80+ offices across the U.S. and Canada.
+        </p>
+      </div>
+    </header>
+
+    <section class="mm-stats-section" style="position:relative;overflow:hidden;background:#001631;padding:clamp(22px,3vw,40px) 0 clamp(10px,1.4vw,18px);">
+      <div class="mm-stats-bg" aria-hidden="true"><img src="/images/about/marcus-millichap.webp" alt="" loading="lazy" /></div>
+      <div class="mm-stats-scrim" aria-hidden="true"></div>
+      <div class="container mx-auto px-6" style="position:relative;z-index:2;">
+        <div class="mm-stats-head">
+          <span class="mm-eyebrow">The Firm at Scale</span>
+          <h2 class="mm-section-title dig-section-typewriter" data-typewriter-text="By the Numbers" data-typewriter-period="false">By the Numbers</h2>
+        </div>
+        <div class="mm-stats-grid">
+          {stats.map((s) => (
+            <div class="mm-stat">
+              <div class="mm-stat-inner">
+                <div class="mm-stat-value">{s.value}</div>
+                <div class="mm-stat-label">{s.label}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="mm-platform-section" style="background:#001c3f;padding:clamp(44px,6vw,80px) 0;">
+      <div class="container mx-auto px-6">
+        <div class="mm-platform-head">
+          <span class="mm-eyebrow">What the Platform Puts to Work</span>
+          <h2 class="mm-section-title dig-section-typewriter" data-typewriter-text="The Platform, Up Close" data-typewriter-period="false">The Platform, Up Close</h2>
+        </div>
+        <div class="mm-platform-grid">
+          {platform.map((p) => (
+            <article class="mm-card mm-reveal">
+              <div class="mm-card-head" data-acc-head>
+                <span class="mm-card-headtext">
+                  <span class="mm-card-eyebrow">{p.eyebrow}</span>
+                  <h3 class="mm-card-title">{p.title}</h3>
+                </span>
+                <span class="mm-card-caret" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+              </div>
+              <div class="mm-card-body" data-acc-body>
+                <p class="mm-card-desc">{p.desc}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="mm-platform-cta">
+          <a class="mm-cta-btn mm-cta-btn-outline" href="https://www.marcusmillichap.com" target="_blank" rel="noopener noreferrer">Explore Marcus &amp; Millichap</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mm-reach-section" style="background:#001631;padding:clamp(30px,4vw,61px) 0;">
+      <div class="container mx-auto px-6 mm-two-col">
+        <div class="mm-reach-headwrap">
+          <span class="mm-eyebrow">What the Affiliation Provides</span>
+          <h2 class="mm-section-title dig-section-typewriter" data-typewriter-text="The National Buyer Pool" data-typewriter-period="false">The National Buyer Pool</h2>
+        </div>
+        <div class="mm-reach-copy">
+          <p class="mm-reach-para"><strong class="mm-reach-emph">Marcus &amp; Millichap moves inventory across markets, not just within them.</strong> A listing in one office is worked by agents across the firm's 80+ offices, which is how private and institutional capital from around the country ends up looking at an asset alongside the local field.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    .mm-hero-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; }
+    .mm-hero-title { font-weight: 900; font-size: clamp(32px,4.5vw,60px); line-height: .98; letter-spacing: -.03em; margin: 14px 0 0; color: #ebf2fa; }
+    .mm-hero-lede { font-size: clamp(15px,1.2vw,17px); line-height: 1.6; color: rgba(235,242,250,.7); margin: 0; }
+
+    .mm-two-col { display: grid; grid-template-columns: 1fr; gap: clamp(24px,4vw,64px); align-items: center; }
+    @media (min-width: 760px) { .mm-two-col { grid-template-columns: 1fr 1fr; } }
+
+    .mm-eyebrow { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; }
+    .mm-section-title { font-weight: 900; font-size: clamp(26px,3.2vw,40px); line-height: 1; letter-spacing: -.02em; margin: .5rem 0 0; color: #ebf2fa; }
+    .mm-platform-head { margin-bottom: 2.4rem; }
+    .mm-stats-head { margin-bottom: 1.1rem; text-align: center; }
+
+    .mm-reach-para { color: rgba(235,242,250,.72); font-size: clamp(16px,1.4vw,19px); line-height: 1.75; margin: 0; }
+    .mm-reach-emph { color: #ebf2fa; font-weight: 700; }
+
+    .mm-stats-bg { position: absolute; inset: 0; z-index: 0; }
+    .mm-stats-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .mm-stats-scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,22,49,.9), rgba(0,28,63,.86)); }
+    .mm-stats-grid { display: grid; grid-template-columns: repeat(3,1fr); }
+    .mm-stat { padding: clamp(12px,1.8vw,20px) clamp(16px,2vw,26px); text-align: center; }
+    @media (min-width: 680px) {
+      .mm-stat { border-left: 1px solid rgba(235,242,250,.14); }
+      .mm-stat:nth-child(4n+1) { border-left: none; }
+    }
+    .mm-stat-value { font-weight: 900; font-size: clamp(34px,4.2vw,58px); line-height: 1; letter-spacing: -.03em; color: #f0c040; }
+    .mm-stat-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(235,242,250,.72); margin-top: .6rem; line-height: 1.5; }
+
+    .mm-platform-cta { display: flex; justify-content: center; margin-top: clamp(32px,4vw,56px); }
+    .mm-platform-grid { display: grid; grid-template-columns: 1fr; gap: clamp(18px,2.2vw,28px); }
+    @media (min-width: 640px) { .mm-platform-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (min-width: 1000px) { .mm-platform-grid { grid-template-columns: repeat(3,1fr); } }
+    .mm-card { position: relative; overflow: hidden; display: flex; flex-direction: column; background: #002855; border-top: 3px solid #f0c040; padding: clamp(24px,2.4vw,34px); transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1); }
+    .mm-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.75), 0 -1px 0 0 #f0c040; }
+    .mm-card-eyebrow { position: relative; display: block; line-height: 1.4; padding: 4px 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; }
+    .mm-card-title { position: relative; font-weight: 800; font-size: 20px; letter-spacing: -.01em; line-height: 1.15; margin: .5rem 0 .7rem; color: #ebf2fa; }
+    .mm-card-desc { position: relative; color: rgba(235,242,250,.68); font-size: 15px; line-height: 1.6; margin: 0; }
+
+    .mm-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; margin: 0; padding: 0; background: none; border: none; text-align: left; color: inherit; font: inherit; cursor: default; }
+    .mm-card-headtext { display: block; min-width: 0; }
+    .mm-card-caret { display: none; }
+    @media (max-width: 767.98px) {
+      .mm-card-head { cursor: pointer; align-items: center; }
+      .mm-card-head .mm-card-title { margin-bottom: 0; }
+      .mm-card-caret {
+        display: flex; align-items: center; justify-content: center; flex: none;
+        width: 30px; height: 30px; border-radius: 50%;
+        border: 1px solid rgba(235,242,250,.3); color: #ebf2fa;
+        transition: transform .3s ease, border-color .3s ease;
+      }
+      .mm-card[data-acc-open="true"] .mm-card-caret { transform: rotate(90deg); border-color: #f0c040; }
+      .mm-card-body { display: none; }
+      .mm-card[data-acc-open="true"] .mm-card-body { display: block; padding-top: 12px; }
+    }
+
+    @media (max-width: 767.98px) {
+      .mm-hero-title { font-size: 40px !important; }
+      .mm-section-title { font-size: 40px !important; }
+      .mm-card-title { font-size: 18px !important; }
+      .mm-card-desc { font-size: 16px !important; }
+      .mm-stat { padding-left: 4px !important; padding-right: 4px !important; }
+      .mm-stat-value { font-size: 28px !important; }
+      .mm-stat-label { font-size: 11px !important; letter-spacing: 0 !important; line-height: 1.35 !important; margin-top: .45rem !important; }
+      .mm-hero { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .mm-stats-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .mm-platform-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .mm-reach-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+    }
+
+    .mm-reveal.pre { opacity: 0; transform: translateY(24px); }
+    .mm-reveal { transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+
+    .mm-cta-title { font-weight: 900; font-size: clamp(26px,3.4vw,44px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 1.6rem; color: #ebf2fa; }
+    .mm-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .mm-cta-btn { display: inline-flex; align-items: center; justify-content: center; font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; padding: 0 2.4rem; height: 3.4rem; border: 2px solid #f0c040; background: #f0c040; color: #002855; text-decoration: none; transition: background .25s ease, color .25s ease; }
+    .mm-cta-btn:hover { background: transparent; color: #f0c040; }
+    .mm-cta-btn-outline { background: transparent; color: #ebf2fa; border-color: rgba(235,242,250,.35); }
+    .mm-cta-btn-outline:hover { background: transparent; color: #f0c040; border-color: #f0c040; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mm-card, .mm-reveal { transition: none !important; }
+      .mm-reveal.pre { opacity: 1 !important; transform: none !important; }
+      .mm-card:hover { transform: none; }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var items = Array.prototype.slice.call(document.querySelectorAll('.mm-reveal'));
+      if (!items.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      items.forEach(function (c) { c.classList.add('pre'); });
+      var revealed = new WeakSet();
+      function check() {
+        var vh = window.innerHeight;
+        items.forEach(function (c, i) {
+          if (revealed.has(c)) return;
+          var r = c.getBoundingClientRect();
+          if (r.top < vh * 0.9 && r.bottom > 0) {
+            revealed.add(c);
+            window.setTimeout(function () { c.classList.remove('pre'); }, (i % 3) * 90);
+          }
+        });
+      }
+      check();
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.mm-platform-grid .mm-card'));
+      if (!cards.length) return;
+      var mq = window.matchMedia('(max-width: 767.98px)');
+      var heads = cards.map(function (card) { return card.querySelector('[data-acc-head]'); });
+      function setMode() {
+        cards.forEach(function (card, i) {
+          var head = heads[i];
+          card.setAttribute('data-acc-open', 'false');
+          if (!head) return;
+          if (mq.matches) {
+            head.setAttribute('role', 'button');
+            head.setAttribute('tabindex', '0');
+            head.setAttribute('aria-expanded', 'false');
+          } else {
+            head.removeAttribute('role');
+            head.removeAttribute('tabindex');
+            head.removeAttribute('aria-expanded');
+          }
+        });
+      }
+      function toggle(card, head) {
+        if (!mq.matches) return;
+        var isOpen = card.getAttribute('data-acc-open') === 'true';
+        cards.forEach(function (c, i) {
+          c.setAttribute('data-acc-open', 'false');
+          if (heads[i]) heads[i].setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          card.setAttribute('data-acc-open', 'true');
+          head.setAttribute('aria-expanded', 'true');
+        }
+      }
+      cards.forEach(function (card, i) {
+        var head = heads[i];
+        if (!head) return;
+        head.addEventListener('click', function () { toggle(card, head); });
+        head.addEventListener('keydown', function (e) {
+          if (!mq.matches || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          toggle(card, head);
+        });
+      });
+      setMode();
+      mq.addEventListener('change', setMode);
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var headings = document.querySelectorAll('.dig-section-typewriter');
+      if (!headings.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var typed = new WeakSet();
+      var wrappers = new WeakMap();
+      var periods = new WeakMap();
+
+      headings.forEach(function (h) {
+        var hasPeriod = h.getAttribute('data-typewriter-period') === 'true';
+        h.innerHTML = '';
+        var wrapper = document.createElement('span');
+        h.appendChild(wrapper);
+        wrappers.set(h, wrapper);
+        if (hasPeriod) {
+          var period = document.createElement('span');
+          period.style.cssText = 'color:#f0c040;opacity:0;transition:opacity .25s ease;';
+          period.textContent = '.';
+          h.appendChild(period);
+          periods.set(h, period);
+        }
+      });
+
+      function typeOne(h) {
+        if (typed.has(h)) return;
+        typed.add(h);
+        var text = h.getAttribute('data-typewriter-text') || '';
+        var wrapper = wrappers.get(h);
+        var period = periods.get(h);
+        var i = 0;
+        function tick() {
+          if (i >= text.length) {
+            if (period) period.style.opacity = '1';
+            return;
+          }
+          wrapper.appendChild(document.createTextNode(text[i]));
+          i++;
+          setTimeout(tick, 28 + Math.random() * 25);
+        }
+        setTimeout(tick, 80);
+      }
+
+      function checkOnView() {
+        var vh = window.innerHeight;
+        headings.forEach(function (h) {
+          if (typed.has(h)) return;
+          var r = h.getBoundingClientRect();
+          if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+        });
+      }
+      checkOnView();
+      window.addEventListener('scroll', checkOnView, { passive: true });
+      window.addEventListener('resize', checkOnView);
+    })();
+  </script>
+</Layout>

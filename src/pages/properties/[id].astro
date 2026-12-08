@@ -1,0 +1,62 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import ListingPage from '../../components/ListingPage.astro';
+import { LISTINGS_CACHE_CONTROL, shownListing } from '../../lib/listings';
+import { lookupOldAddress, pathOfRequest, redirectResponse } from '../../lib/oldAddress';
+import { STAT_FORMATS, formatStat } from '../../lib/listingTypes';
+import { displayListingTitle } from '../../lib/listingTitle';
+import { pageTitle } from '../../lib/seo/meta';
+import {
+  breadcrumbSchema,
+  globalSchemaGraph,
+  mergeSchemaGraph,
+  realEstateListingSchema,
+  webPageSchema,
+} from '../../lib/seo/schema';
+
+Astro.response.headers.set('Cache-Control', LISTINGS_CACHE_CONTROL);
+const { id } = Astro.params;
+const property = shownListing(id ?? '');
+if (!property) {
+  const oldAddress = lookupOldAddress(pathOfRequest(Astro.request), Astro.url.search);
+  if (oldAddress.answer === 'redirect') return redirectResponse(oldAddress);
+  return new Response(null, { status: 404 });
+}
+
+const priceDisplay = formatStat(property.price, STAT_FORMATS.price);
+const capRateDisplay = formatStat(property.capRate, STAT_FORMATS.capRate);
+const listingTitleDisplay = displayListingTitle(property.title);
+const propertyPath = `/properties/${property.id}`;
+const offeringAtClause = priceDisplay ? ` at ${priceDisplay}` : '';
+const capClause = capRateDisplay ? ` (${capRateDisplay} cap)` : '';
+const propertyDescription = `${listingTitleDisplay}, ${property.location}. ${property.type} investment offering${offeringAtClause}${capClause}. Marketed by Duong Investment Group.`.slice(
+  0,
+  320,
+);
+const propertyJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({
+    name: pageTitle(listingTitleDisplay),
+    description: propertyDescription,
+    path: propertyPath,
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Listings', path: '/properties' },
+    { name: listingTitleDisplay, path: propertyPath },
+  ]),
+  realEstateListingSchema(property, propertyPath, listingTitleDisplay),
+);
+---
+
+<Layout
+  title={pageTitle(listingTitleDisplay)}
+  description={propertyDescription}
+  canonicalPath={propertyPath}
+  ogImage={property.image}
+  jsonLd={propertyJsonLd}
+>
+  <ListingPage property={property} />
+</Layout>

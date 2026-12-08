@@ -1,0 +1,489 @@
+---
+import { DIG_STATS } from '../data/digStats';
+import Layout from '../layouts/Layout.astro';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { team } from '../data/team';
+import { seoForStaticPath } from '../lib/seo/meta';
+import {
+  breadcrumbSchema,
+  globalSchemaGraph,
+  mergeSchemaGraph,
+  personSchema,
+  webPageSchema,
+} from '../lib/seo/schema';
+
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const teamSeo = seoForStaticPath('/team');
+const teamJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({ name: teamSeo.title, description: teamSeo.description, path: '/team' }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Our Team', path: '/team' },
+  ]),
+  team.map((member) =>
+    personSchema({
+      name: member.name,
+      jobTitle: member.role.split('\n')[0] ?? member.role,
+      image: member.image,
+      description: member.bio[0] ?? '',
+      url: `/team/${slugify(member.name)}`,
+    }),
+  ),
+);
+
+function countFrames(from, to, step, fmt) {
+  const frames = [];
+  const steps = Math.round((to - from) / step);
+  for (let k = 0; k <= steps; k++) frames.push(fmt(Math.round((from + k * step) * 100) / 100));
+  return frames;
+}
+const snapshot = [
+  {
+    label: 'Career Volume',
+    unit: 'Billion',
+    tiles: [{ frames: countFrames(DIG_STATS.careerVolumeBillions - 0.7, DIG_STATS.careerVolumeBillions, 0.1, (v) => '$' + v.toFixed(1)) }],
+  },
+  {
+    label: 'Square Feet Sold',
+    unit: 'Million',
+    tiles: [{ frames: countFrames(DIG_STATS.squareFeetSoldMillions - 0.7, DIG_STATS.squareFeetSoldMillions, 0.1, (v) => v.toFixed(1)) }],
+  },
+  {
+    label: 'Geographic Reach',
+    unit: 'States',
+    tiles: [{ frames: countFrames(DIG_STATS.states - 7, DIG_STATS.states, 1, (v) => String(Math.round(v))) }],
+  },
+];
+---
+
+<Layout
+  title={teamSeo.title}
+  description={teamSeo.description}
+  canonicalPath="/team"
+  jsonLd={teamJsonLd}
+>
+  <div class="team-page page-team min-h-screen" style="background:#001631;">
+    <header class="team-page-hero-section" style="background:#002855;padding:clamp(28px,3.66vw,56px) 0 clamp(32px,4.1vw,63px);">
+      <div class="team-page-hero-inner container mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-16 lg:items-end">
+        <div style="border-left:2px solid #f0c040;padding:clamp(10px,1.4vw,20px) 0 0 clamp(24px,3vw,44px);">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;">Duong Investment Group</span>
+          <h1 class="team-page-hero-title dig-hero dig-section-typewriter" data-typewriter-text="Our Team" data-typewriter-period="false" style="font-weight:900;font-size:clamp(32px,4.5vw,60px);line-height:.98;letter-spacing:-.03em;margin:14px 0 0;color:#ebf2fa;">Our Team</h1>
+        </div>
+        <p class="team-page-hero-lede" style="font-size:clamp(15px,1.2vw,17px);line-height:1.6;color:rgba(235,242,250,.7);margin:0;padding-left:clamp(24px,3vw,44px);">
+          Duong Investment Group provides specialty acquisition and disposition advisory for retail and industrial investment real estate nationwide.
+        </p>
+      </div>
+    </header>
+
+    <section class="team-page-about-section" style="background:#001c3f;padding:clamp(44px,6vw,80px) 0;">
+      <div class="container mx-auto px-6">
+        <div class="team-about-grid">
+          <div class="team-mission-body">
+            <div class="team-approach-head">
+              <span class="team-eyebrow">Our Approach</span>
+              <h2 class="team-section-title dig-section-typewriter" data-typewriter-text="The Experience to Execute" data-typewriter-period="false">The Experience to Execute</h2>
+            </div>
+            <p class="team-mission-lead">Commercial brokerage takes more than marketing. It requires underwriting discipline, buyer-market clarity, and relentless execution through escrow.</p>
+            <p class="team-mission-muted">Through Marcus &amp; Millichap we bring platform-scale buyer distribution. Through DIG we bring a senior team that runs every assignment together, from broker opinion of value through close.</p>
+          </div>
+          <div class="team-snap">
+            <div class="team-snap-title">Key Performance Snapshot</div>
+            <div class="team-snap-grid">
+              {snapshot.map((row) => (
+                <div class="team-snap-row">
+                  <div class="team-snap-label">{row.label}</div>
+                  <div class="kpiflap-row">
+                    {row.tiles.map((t) => (
+                      <span class="kpiflap kpiflap-num">
+                        <span class="kpiflap-char" data-frames={JSON.stringify(t.frames)}>{t.frames[t.frames.length - 1]}</span>
+                      </span>
+                    ))}
+                    {row.unit && <span class="kpiflap-unit-text">{row.unit}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="our-team" class="team-page-members-section" style="background:#001631;padding:clamp(30px,3.2vw,44px) 0;scroll-margin-top:56px;">
+      <div class="container mx-auto px-6">
+        <div class="team-members-head">
+          <span class="team-eyebrow">The People</span>
+          <h2 class="team-section-title dig-section-typewriter" data-typewriter-text="Our Team" data-typewriter-period="false">Our Team</h2>
+        </div>
+        <div class="team-grid">
+          {team.map((member) => (
+            <a class="team-card" href={`/team/${slugify(member.name)}`} aria-label={`${member.name}, ${member.role.split('\n')[0]}`}>
+              <div class="team-card-frame">
+                <picture>
+                  {member.photoSquare && <source media="(max-width: 767.98px)" srcset={member.photoSquare} />}
+                  <img class="team-card-photo" src={member.photoWide ?? member.image} alt={member.name} referrerpolicy="no-referrer" loading="lazy" />
+                </picture>
+              </div>
+              <div class="team-card-meta">
+                <div class="team-card-meta-text">
+                  <h3 class="team-card-name">{member.name}</h3>
+                  <span class="team-card-role">{member.role.split('\n')[0]}</span>
+                </div>
+                <span class="team-card-arrow" aria-hidden="true">&#8599;</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="team-page-work-section" style="background:#001c3f;padding:clamp(30px,4vw,61px) 0 clamp(18px,2.4vw,37px);">
+      <div class="container mx-auto px-6">
+        <div class="team-work-head">
+          <span class="team-eyebrow">How We Work</span>
+          <h2 class="team-section-title dig-section-typewriter" data-typewriter-text="Our Principles" data-typewriter-period="false">Our Principles</h2>
+        </div>
+        <div class="team-work-deck-wrap">
+          <button type="button" data-work-prev aria-label="Previous" class="team-work-deck-arrow team-work-deck-arrow-prev">
+            <ArrowLeft size={16} />
+          </button>
+          <div class="team-work-grid" data-work-deck>
+            <div class="team-precept"><h3 class="team-precept-title">Data-Driven Precision</h3><p class="team-precept-desc">Pricing and recommendations are underwritten with disciplined assumptions, not intuition or generic benchmarks.</p></div>
+            <div class="team-precept"><h3 class="team-precept-title">Seller-Adaptive Process</h3><p class="team-precept-desc">We align marketing, buyer targeting, and diligence to the seller's objectives, risk tolerance, and timeline.</p></div>
+            <div class="team-precept"><h3 class="team-precept-title">Execution Velocity</h3><p class="team-precept-desc">Time kills deals. We run tight processes with senior attention so momentum stays on the seller's side through close.</p></div>
+          </div>
+          <button type="button" data-work-next aria-label="Next" class="team-work-deck-arrow team-work-deck-arrow-next">
+            <ArrowRight size={16} />
+          </button>
+          <div class="team-work-deck-controls">
+            <div class="team-work-deck-progress" data-work-progress aria-hidden="true"><div data-work-progress-fill></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="team-page-cta-section" style="background:#002855;padding:clamp(28px,3.6vw,55px) 0;text-align:center;">
+      <div class="container mx-auto px-6">
+        <h2 class="team-cta-title dig-section-typewriter" data-typewriter-text="Platform Reach. Boutique Attention" data-typewriter-period="false">Platform Reach. Boutique Attention</h2>
+        <div class="team-cta-actions">
+          <a class="team-cta-btn" href="/contact?intent=valuation">Value My Property</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    @keyframes teamUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+    .team-about-grid { display: grid; grid-template-columns: 1fr; gap: clamp(32px,4vw,56px); align-items: center; }
+    @media (min-width: 900px) { .team-about-grid { grid-template-columns: 1fr 409px; } }
+    .team-mission-body { display: flex; flex-direction: column; gap: 1.3rem; }
+    .team-mission-lead { color: #ebf2fa; font-weight: 700; font-size: clamp(17px,1.5vw,21px); line-height: 1.5; margin: 0; }
+    .team-mission-muted { color: rgba(235,242,250,.7); line-height: 1.6; margin: 0; }
+
+    .team-snap { background: #002855; border-top: 3px solid #f0c040; padding: clamp(18px,1.8vw,24px); }
+    .team-snap-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; margin-bottom: .9rem; }
+    .team-snap-grid { display: flex; flex-direction: column; gap: clamp(12px, 1.5vw, 16px); }
+    .team-snap-row { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+    .team-snap-label { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #ebf2fa; }
+    .kpiflap-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; width: 100%; }
+    .kpiflap { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 49px; min-width: 27px; padding: 0 7px; perspective: 200px; background: linear-gradient(180deg, #00386b 0%, #002247 100%); box-shadow: inset 0 1px 0 rgba(235,242,250,.10), 0 3px 6px rgba(0,0,0,.35); overflow: hidden; }
+    .kpiflap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid rgba(0,0,0,.5); opacity: .55; z-index: 2; }
+    .kpiflap-char { font-weight: 900; font-size: 29px; line-height: 1; color: #f0c040; white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: center; backface-visibility: hidden; }
+    .kpiflap-num .kpiflap-char { letter-spacing: 0.1em; margin-right: -0.1em; }
+    .kpiflap-unit-text { font-weight: 900; font-size: 25px; line-height: 1; letter-spacing: 0.1em; margin-right: -0.1em; text-transform: uppercase; color: #f0c040; white-space: nowrap; margin-left: 4px; }
+
+    .team-eyebrow { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; }
+    .team-section-title { font-weight: 900; font-size: clamp(26px,3.2vw,40px); line-height: 1; letter-spacing: -.02em; margin: .5rem 0 0; color: #ebf2fa; }
+    .team-work-head, .team-members-head { margin-bottom: 2.4rem; }
+    .team-members-head { margin-bottom: 1.4rem; }
+
+    .team-work-deck-wrap { position: relative; }
+    .team-work-grid { display: flex; gap: clamp(18px,2.2vw,28px); overflow-x: auto; scrollbar-width: none; padding: 6px 0; }
+    .team-work-grid::-webkit-scrollbar { display: none; }
+    .team-work-deck-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(235,242,250,.3); display: none; align-items: center; justify-content: center; background: #001631; color: #ebf2fa; cursor: pointer; transition: border-color .2s ease, color .2s ease; }
+    .team-work-deck-arrow:hover { border-color: #f0c040; color: #f0c040; }
+    .team-work-deck-arrow-prev { left: -22px; }
+    .team-work-deck-arrow-next { right: -22px; }
+    .team-work-deck-controls { display: flex; align-items: center; justify-content: center; margin-top: 18px; }
+    .team-work-deck-progress { display: none; width: 100%; max-width: 240px; height: 2px; background: rgba(235,242,250,.16); }
+    .team-work-deck-progress > div { width: 0%; height: 100%; background: #ebf2fa; }
+    .team-precept { position: relative; overflow: hidden; flex: 1 1 0; min-width: 0; background: #002855; border-top: 3px solid #f0c040; padding: clamp(24px,2.4vw,34px); transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1); }
+    .team-precept:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.75), 0 -1px 0 0 #f0c040; }
+    .team-precept-title { position: relative; font-weight: 800; font-size: 19px; letter-spacing: -.01em; margin: 0 0 .6rem; color: #ebf2fa; }
+    .team-precept-desc { position: relative; color: rgba(235,242,250,.68); font-size: 15px; line-height: 1.55; margin: 0; }
+
+    .team-cta-title { font-weight: 900; font-size: clamp(26px,3.4vw,44px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 1.6rem; color: #ebf2fa; }
+    .team-cta-actions { display: flex; justify-content: center; }
+    .team-cta-btn { display: inline-flex; align-items: center; justify-content: center; font-family: 'Inter', system-ui, sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 800; padding: 0 2.4rem; height: 3.4rem; border: 2px solid #f0c040; background: #f0c040; color: #002855; text-decoration: none; transition: background .25s ease, color .25s ease; }
+    .team-cta-btn:hover { background: transparent; color: #f0c040; }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 300px));
+      row-gap: clamp(24px, 3vw, 44px);
+      column-gap: 0;
+      justify-content: space-evenly;
+    }
+    .team-card {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      position: relative;
+      background: #002855;
+      border-top: 3px solid #f0c040;
+      transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1), opacity .6s ease;
+    }
+    .team-card.pre { opacity: 0; transform: translateY(24px); }
+    .team-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0,0,0,.75), 0 -1px 0 0 #f0c040; }
+    .team-card:focus-visible { outline: 2px solid #f0c040; outline-offset: 6px; }
+    .team-card-frame {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #001631;
+    }
+    .team-card-frame picture { display: block; width: 100%; height: 100%; }
+    .team-card-photo {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      transition: transform .5s cubic-bezier(.16,1,.3,1);
+      will-change: transform;
+    }
+    .team-card:hover .team-card-photo { transform: scale(1.02); }
+    .team-card-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: clamp(16px,1.6vw,20px) clamp(18px,1.8vw,22px) clamp(18px,1.9vw,24px); }
+    .team-card-name { font-weight: 900; letter-spacing: -0.5px; margin: 0 0 3px; color: #ebf2fa; }
+    .team-card-role {
+      display: block;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em;
+      text-transform: uppercase; color: rgba(235,242,250,.65);
+    }
+    .team-card-arrow { font-family: 'JetBrains Mono', monospace; font-size: 16px; color: #f0c040; transition: transform .4s ease; }
+    .team-card:hover .team-card-arrow { transform: translate(3px, -3px); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .team-card, .team-card-photo, .team-card-arrow, .team-precept { transition: none !important; }
+      .team-card.pre { opacity: 1 !important; transform: none !important; }
+      .team-card:hover { transform: none; }
+      .team-card:hover .team-card-photo { transform: none; }
+      .team-precept:hover { transform: none; }
+      .team-snap .kpiflap-char { opacity: 1 !important; transform: none !important; animation: none !important; }
+    }
+
+    @media (max-width: 767.98px) {
+      .team-page-hero-title { font-size: 40px !important; }
+      .team-section-title { font-size: 40px !important; }
+      .team-cta-title { font-size: 40px !important; }
+      .team-precept-title { font-size: 22px !important; }
+      .team-page-hero-lede { font-size: 16px !important; }
+      .team-mission-lead { font-size: 16px !important; }
+      .team-precept-desc { font-size: 16px !important; }
+      .team-page-hero-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .team-page-about-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .team-page-members-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .team-page-work-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+      .team-page-cta-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+
+      .team-snap { order: -1; }
+
+      .team-grid {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: none;
+        gap: 14px !important;
+      }
+      .team-card { display: flex; align-items: center; gap: 18px; padding: 16px 18px; }
+      .team-card-frame { width: 84px; height: 84px; aspect-ratio: 1 / 1; flex: none; }
+      .team-card-meta { flex: 1; align-items: center !important; padding: 0 !important; }
+      .team-card-name { font-size: 18px !important; margin: 0 0 4px !important; }
+
+      .team-work-grid { touch-action: pan-x pan-y !important; overflow-y: hidden !important; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+      .team-work-grid > .team-precept { scroll-snap-align: start; }
+      .team-precept { flex: 0 0 100% !important; }
+      .team-work-deck-arrow { width: 44px !important; height: 44px !important; border: 5px solid transparent !important; background-clip: padding-box; box-shadow: inset 0 0 0 1px rgba(235,242,250,.3); }
+      .team-work-deck-arrow:hover { border-color: transparent !important; box-shadow: inset 0 0 0 1px #f0c040; }
+      .team-work-deck-arrow-prev { left: -17px !important; }
+      .team-work-deck-arrow-next { right: -17px !important; }
+
+      .team-cta-title { font-size: 30px !important; text-wrap: balance; }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.team-card'));
+      if (!cards.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cards.forEach(function (c) { c.classList.add('pre'); });
+      var revealed = new WeakSet();
+      function check() {
+        var vh = window.innerHeight;
+        cards.forEach(function (c, i) {
+          if (revealed.has(c)) return;
+          var r = c.getBoundingClientRect();
+          if (r.top < vh * 0.9 && r.bottom > 0) {
+            revealed.add(c);
+            window.setTimeout(function () { c.classList.remove('pre'); }, (i % 3) * 90);
+          }
+        });
+      }
+      check();
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var snap = document.querySelector('.team-snap');
+      if (!snap) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var flaps = Array.prototype.slice.call(snap.querySelectorAll('.kpiflap-char'));
+      if (!flaps.length) return;
+      var started = false;
+      function run() {
+        if (started) return;
+        started = true;
+        flaps.forEach(function (el) {
+          var frames;
+          try { frames = JSON.parse(el.getAttribute('data-frames')); } catch (e) { return; }
+          if (!frames || !frames.length) return;
+          el.style.backfaceVisibility = 'hidden';
+          el.style.willChange = 'transform';
+          var idx = 0;
+          (function flip() {
+            el.style.transition = 'transform 68ms ease-in';
+            el.style.transform = 'rotateX(-90deg)';
+            window.setTimeout(function () {
+              el.textContent = frames[idx];
+              el.style.transition = 'none';
+              el.style.transform = 'rotateX(90deg)';
+              el.getBoundingClientRect();
+              el.style.transition = 'transform 76ms cubic-bezier(.22,.61,.36,1)';
+              el.style.transform = 'rotateX(0deg)';
+              idx++;
+              if (idx < frames.length) window.setTimeout(flip, 100);
+            }, 68);
+          })();
+        });
+      }
+      function check() {
+        var r = snap.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.85 && r.bottom > 0) {
+          run();
+          window.removeEventListener('scroll', check);
+          window.removeEventListener('resize', check);
+        }
+      }
+      check();
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var deck = document.querySelector('[data-work-deck]');
+      if (!deck) return;
+      var wrap = deck.closest('.team-work-deck-wrap');
+      var cards = Array.prototype.slice.call(deck.children);
+      if (!cards.length) return;
+      var prevBtn = wrap.querySelector('[data-work-prev]');
+      var nextBtn = wrap.querySelector('[data-work-next]');
+      var bar = wrap.querySelector('[data-work-progress]');
+      var progressFill = wrap.querySelector('[data-work-progress-fill]');
+
+      function cardStep() {
+        var s = getComputedStyle(deck);
+        return cards[0].getBoundingClientRect().width + parseFloat(s.gap || '20');
+      }
+      function maxScroll() { return Math.max(0, deck.scrollWidth - deck.clientWidth); }
+      function scrollable() { return maxScroll() > 4; }
+      function updateProgress() {
+        if (!progressFill) return;
+        var max = maxScroll();
+        var frac = max > 0 ? deck.scrollLeft / max : 0;
+        progressFill.style.width = (Math.max(0, Math.min(1, frac)) * 100) + '%';
+      }
+      function updateChrome() {
+        var show = scrollable();
+        if (bar) bar.style.display = show ? 'block' : 'none';
+        if (prevBtn) prevBtn.style.display = show ? 'flex' : 'none';
+        if (nextBtn) nextBtn.style.display = show ? 'flex' : 'none';
+      }
+      function refresh() { updateChrome(); updateProgress(); }
+      deck.addEventListener('scroll', updateProgress, { passive: true });
+      if (window.ResizeObserver) { new ResizeObserver(refresh).observe(deck); }
+      window.addEventListener('resize', refresh);
+      refresh();
+
+      prevBtn.addEventListener('click', function () {
+        if (deck.scrollLeft <= 4) { deck.scrollLeft = maxScroll(); }
+        else { deck.scrollBy({ left: -cardStep(), behavior: 'smooth' }); }
+      });
+      nextBtn.addEventListener('click', function () {
+        if (deck.scrollLeft >= maxScroll() - 4) { deck.scrollLeft = 0; }
+        else { deck.scrollBy({ left: cardStep(), behavior: 'smooth' }); }
+      });
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var headings = document.querySelectorAll('.dig-section-typewriter');
+      if (!headings.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var typed = new WeakSet();
+      var wrappers = new WeakMap();
+      var periods = new WeakMap();
+
+      headings.forEach(function (h) {
+        var hasPeriod = h.getAttribute('data-typewriter-period') === 'true';
+        h.innerHTML = '';
+        var wrapper = document.createElement('span');
+        h.appendChild(wrapper);
+        wrappers.set(h, wrapper);
+        if (hasPeriod) {
+          var period = document.createElement('span');
+          period.style.cssText = 'color:#f0c040;opacity:0;transition:opacity .25s ease;';
+          period.textContent = '.';
+          h.appendChild(period);
+          periods.set(h, period);
+        }
+      });
+
+      function typeOne(h) {
+        if (typed.has(h)) return;
+        typed.add(h);
+        var text = h.getAttribute('data-typewriter-text') || '';
+        var wrapper = wrappers.get(h);
+        var period = periods.get(h);
+        var i = 0;
+        function tick() {
+          if (i >= text.length) {
+            if (period) period.style.opacity = '1';
+            return;
+          }
+          wrapper.appendChild(document.createTextNode(text[i]));
+          i++;
+          setTimeout(tick, 28 + Math.random() * 25);
+        }
+        setTimeout(tick, 80);
+      }
+
+      function checkOnView() {
+        var vh = window.innerHeight;
+        headings.forEach(function (h) {
+          if (typed.has(h)) return;
+          var r = h.getBoundingClientRect();
+          if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+        });
+      }
+      checkOnView();
+      window.addEventListener('scroll', checkOnView, { passive: true });
+      window.addEventListener('resize', checkOnView);
+    })();
+  </script>
+</Layout>

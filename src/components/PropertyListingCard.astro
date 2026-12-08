@@ -1,0 +1,14 @@
+---
+import PropertyListingCardView from './PropertyListingCardView';
+import type { PropertyListingCardModel } from '../lib/propertyListingCardModel';
+
+interface Props {
+  listing: PropertyListingCardModel;
+  eager?: boolean;
+  priority?: boolean;
+}
+
+const { listing, eager = false, priority = false } = Astro.props;
+---
+
+<PropertyListingCardView listing={listing} eager={eager} priority={priority} />

@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# build output
+build/
+dist/
+.astro/
+
+# env files
+.env*
+!.env.example
+
+# Vercel
+.vercel
+
+# OS
+.DS_Store
+
+# logs
+*.log
+
+# misc
+coverage/
+
+# scratch
+.tmp/
+
+# Local Claude Code overrides (user-specific)
+.claude/settings.local.json
+.claude-user
+
+# Playwright
+test-results/
+playwright-report/

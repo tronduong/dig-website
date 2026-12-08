@@ -1,0 +1,34 @@
+---
+import PageHeroBackground from './PageHeroBackground.astro';
+
+interface Props {
+  sectionClass?: string;
+  innerClass?: string;
+  contentClass?: string;
+  variant?: 'viewport' | 'content' | 'standard';
+}
+
+const {
+  sectionClass = '',
+  innerClass = '',
+  contentClass = '',
+  variant = 'viewport',
+} = Astro.props;
+---
+
+<section
+  class:list={[
+    'site-page-hero-section',
+    variant === 'viewport' && 'site-page-hero-section--viewport',
+    variant === 'content' && 'site-page-hero-section--content-fit',
+    variant === 'standard' && 'site-page-hero-section--standard',
+    sectionClass,
+  ]}
+>
+  <PageHeroBackground />
+  <div class:list={['site-page-hero-inner', 'container', 'mx-auto', 'px-6', innerClass]}>
+    <div class:list={['site-page-hero-content', contentClass]}>
+      <slot />
+    </div>
+  </div>
+</section>

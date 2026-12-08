@@ -1,0 +1,65 @@
+---
+---
+
+<script is:inline>
+  const waitForGtag = (callback, maxWait = 5000) => {
+    const start = Date.now();
+    const check = () => {
+      if (typeof window.gtag === 'function') {
+        callback();
+      } else if (Date.now() - start < maxWait) {
+        setTimeout(check, 100);
+      }
+    };
+    check();
+  };
+
+  const attachTrackEventListeners = () => {
+    document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        gtag('event', 'click', {
+          event_category: 'contact',
+          event_label: 'phone_click',
+          value: 1,
+        });
+      });
+    });
+
+    document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        gtag('event', 'click', {
+          event_category: 'contact',
+          event_label: 'email_click',
+          value: 1,
+        });
+      });
+    });
+
+    document
+      .querySelectorAll('a[role="button"], .btn-primary, .btn-secondary, [data-cta]')
+      .forEach((button) => {
+        button.addEventListener('click', () => {
+          gtag('event', 'click', {
+            event_category: 'engagement',
+            event_label: 'cta_click',
+            value: 1,
+          });
+        });
+      });
+
+
+    document
+      .querySelectorAll('a[href^="http"]:not([href*="' + window.location.hostname + '"])')
+      .forEach((link) => {
+        link.addEventListener('click', () => {
+          gtag('event', 'click', {
+            event_category: 'outbound',
+            event_label: 'external_link',
+            value: 1,
+          });
+        });
+      });
+  };
+
+  waitForGtag(attachTrackEventListeners);
+</script>

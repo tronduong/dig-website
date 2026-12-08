@@ -1,0 +1,65 @@
+{
+  "id": "ar-walnut-ridge-qsr-drive-thru-opportunity",
+  "status": "Available",
+  "featured": false,
+  "listed": "2026-11-11",
+  "title": "QSR Drive-Thru Opportunity",
+  "location": "Walnut Ridge, AR",
+  "address": "401 NW 4th Street, Walnut Ridge, AR 72476",
+  "type": "Single-Tenant",
+  "price": 575000,
+  "pricePerSF": 299.95,
+  "capRate": null,
+  "capRateProForma": null,
+  "gla": 1917,
+  "glaApprox": true,
+  "landAreaSf": 27443,
+  "landAreaApprox": true,
+  "yearBuilt": 2017,
+  "yearBuiltNote": "Renovated",
+  "leaseType": "",
+  "leaseTerm": "",
+  "leaseEndDate": null,
+  "renewalOptions": "",
+  "figures": [
+    "gla",
+    {
+      "label": "Lot Size",
+      "value": "±0.63 AC"
+    },
+    "yearBuilt"
+  ],
+  "highlights": [
+    "Vacant Drive-Thru Retail Opportunity Offering Immediate Owner/User Flexibility, Lease-Up Potential, or Repositioning for QSR and Convenience-Oriented Retail Uses",
+    "Prominent Business Highway 67 Frontage Along an Established Commercial Corridor Featuring Walmart, Tractor Supply, McDonald’s, Sonic and More",
+    "Accessible Retail Investment Opportunity Featuring an Existing Freestanding Building, Monument Signage, Two Points of Ingress/Egress, and Flexible Reuse Potential",
+    "## Strategic Retail Location & Regional Demand Drivers",
+    "Flexible Disposition, **Offered for Sale or Lease**, Providing Optionality for Both Investors and Owner-Users",
+    "One Mile from Beatles Park, Commemorating the Beatles’ Historic 1964 Visit to Arkansas, and the Ridge Festival, **Attracting Approximately 10,000 Annual Visitors, Generating Tourism Activity and Additional Demand for Nearby Restaurants and Retailers**",
+    "Nearby Walnut Ridge and Hoxie School Systems **Serve Approximately a Total of 1,900 Students**, Supporting Consistent Local Activity and Potential Demand for Quick-Service Dining",
+    "Convenient Interstate 57 Connectivity and Approximately 25-Minute Access to Jonesboro, a Major Regional Commercial, Education, and Healthcare Hub",
+    "Proximity to Lawrence Memorial Hospital, **One of Lawrence County’s Largest Employers, and Walnut Ridge Regional Airport**",
+    "## Strong Real Estate Fundamentals & Repositioning Potential",
+    "Existing Drive-Thru Configuration Provides a Distinct Advantage for Prospective QSR Operators, Franchisees, and Convenience-Oriented Retail Concepts, Subject to Verification of Operational Functionality",
+    "**Monument Signage Along Business Highway 67 Providing Strong Visibility**",
+    "**Attractive Bite-Sized Acquisition Opportunity Offering** with a Generously Sized Parcel",
+    "**Excellent Parking Ratio** of 10.43:1,000 SF"
+  ],
+  "description": "",
+  "agents": [
+    "Ron Duong"
+  ],
+  "brokerOfRecord": "Steve Greer · License PB00098133 · 10527 Kentshire Court, Suite B, Baton Rouge, LA 70810",
+  "photos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+  ],
+  "pdf": {
+    "file": "offering-memorandum-355b5d646b5b.pdf",
+    "date": "2026-11-11"
+  }
+}

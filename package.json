@@ -1,0 +1,49 @@
+{
+  "name": "dig-website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "tsx scripts/check-form-settings.ts && tsx scripts/check-listings.ts && astro build",
+    "preview": "astro preview",
+    "clean": "rm -rf dist",
+    "lint": "tsc --noEmit && astro check",
+    "test": "vitest run",
+    "old-site:check": "tsx scripts/old-site-check.ts",
+    "test:watch": "vitest",
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/vercel": "^12.0.0",
+    "@base-ui/react": "^1.4.0",
+    "@fontsource-variable/geist": "^5.2.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dotenv": "^17.2.3",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.38.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.6",
+    "tailwind-merge": "^3.5.0",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^22.14.0",
+    "playwright": "^1.62.1",
+    "shadcn": "^4.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "~5.8.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,248 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import {
+  servicesIndexFaqs,
+  getServiceDetailFaqs,
+  valuationPageFaqs,
+  contactPageFaqs,
+} from '../../data/pageTopicFaqs';
+import { seoForStaticPath } from '../../lib/seo/meta';
+import {
+  breadcrumbSchema,
+  faqPageSchema,
+  globalSchemaGraph,
+  mergeSchemaGraph,
+  webPageSchema,
+} from '../../lib/seo/schema';
+
+const faqGroups = [
+  { slug: 'services', label: 'Services Overview', items: servicesIndexFaqs },
+  { slug: 'retail-investment-sales', label: 'Multi-Tenant Investment Sales', items: getServiceDetailFaqs('retail-investment-sales') },
+  { slug: 'stnl-sales', label: 'Single-Tenant / Net Lease', items: getServiceDetailFaqs('stnl-sales') },
+  { slug: 'industrial-investment-sales', label: 'Industrial Investment Sales', items: getServiceDetailFaqs('industrial-investment-sales') },
+  { slug: '1031-exchange', label: '1031 Exchange', items: getServiceDetailFaqs('1031-exchange-buyer-services') },
+  { slug: 'valuation', label: 'Valuation / BOV', items: valuationPageFaqs },
+  { slug: 'contact', label: 'Contact', items: contactPageFaqs },
+];
+
+const allFaqs = faqGroups.flatMap((g) => g.items);
+
+const faqSeo = seoForStaticPath('/faq');
+const faqJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({
+    name: faqSeo.title,
+    description: faqSeo.description,
+    path: '/faq',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'FAQ', path: '/faq' },
+  ]),
+  faqPageSchema(allFaqs),
+);
+---
+
+<Layout
+  title={faqSeo.title}
+  description={faqSeo.description}
+  canonicalPath="/faq"
+  jsonLd={faqJsonLd}
+>
+  <div class="dig-faq-page" style="background:#001631;color:#ebf2fa;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;">
+    <section class="dig-faq-hero-section" style="padding:clamp(28px,3.66vw,56px) 0 clamp(32px,4.1vw,62px);border-bottom:1px solid rgba(235,242,250,.14);background:#002855;">
+      <div class="dig-faq-hero-grid" style="max-width:1440px;margin:0 auto;padding:0 clamp(24px,5vw,72px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,4vw,64px);align-items:end;">
+        <div style="border-left:2px solid #f0c040;padding:clamp(10px,1.4vw,20px) 0 0 clamp(24px,3vw,44px);">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;">Quick Reference</span>
+          <h1 class="dig-hero dig-section-typewriter" data-typewriter-text="Frequently Asked Questions" data-typewriter-period="false" style="font-weight:900;font-size:clamp(32px,4.5vw,60px);line-height:.98;letter-spacing:-.03em;margin:14px 0 0;">Frequently Asked Questions</h1>
+        </div>
+        <p class="dig-faq-lede" style="font-size:clamp(15px,1.2vw,17px);line-height:1.6;color:rgba(235,242,250,.7);margin:0;padding-left:clamp(24px,3vw,44px);">
+          Every question we field, organized by topic.
+        </p>
+      </div>
+    </section>
+
+    <style>
+      .dig-faq-rail-link { display: block; padding: 10px 0 10px 16px; border-left: 2px solid transparent; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: rgba(235,242,250,.55); text-decoration: none; transition: color .3s ease, border-color .3s ease; }
+      .dig-faq-rail-link:hover { color: rgba(235,242,250,.85); }
+      .dig-faq-rail-link.is-faq-rail-active { color: #ebf2fa; border-left-color: #f0c040; }
+      .dig-faq-pillbar { display: none; }
+      details[open] .dig-faq-item-summary .dig-faq-plus { transform: rotate(45deg); border-color: #f0c040 !important; color: #f0c040 !important; }
+      details[open] .dig-faq-item-summary .dig-faq-question { color: #ebf2fa !important; }
+      .dig-faq-item-summary:hover .dig-faq-question { color: #ebf2fa; }
+      .dig-faq-item-summary:hover .dig-faq-plus { border-color: rgba(235,242,250,.6); }
+      .dig-faq-group { scroll-margin-top: 96px; }
+      .dig-faq-group-summary::-webkit-details-marker { display: none; }
+      .dig-faq-group[open] > .dig-faq-group-summary .dig-faq-group-title { color: #ebf2fa !important; }
+      .dig-faq-group[open] > .dig-faq-group-summary .dig-faq-group-dot { opacity: 1 !important; }
+      .dig-faq-group-summary:hover .dig-faq-group-arrow { border-color: #f0c040 !important; }
+      .dig-faq-group-summary:hover .dig-faq-group-arrow svg path { stroke: #f0c040 !important; }
+      .dig-faq-group[open] > .dig-faq-group-summary .dig-faq-group-arrow { transform: rotate(90deg); border-color: #f0c040 !important; }
+      .dig-faq-group[open] > .dig-faq-group-summary .dig-faq-group-arrow svg path { stroke: #f0c040 !important; }
+      .dig-faq-group-summary:hover .dig-faq-group-bar,
+      .dig-faq-group[open] > .dig-faq-group-summary .dig-faq-group-bar { transform: scaleY(1) !important; }
+      @media (max-width: 860px) {
+        .dig-faq-rail { display: none !important; }
+        .dig-faq-pillbar { display: none !important; }
+        .dig-faq-layout { grid-template-columns: 1fr !important; }
+        .dig-faq-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dig-faq-rail-link { transition: none !important; }
+        .dig-faq-group-arrow { transition: none !important; }
+        .dig-faq-group-bar { transition: none !important; }
+      }
+      @media (max-width: 767.98px) {
+        .dig-hero { font-size: 40px !important; }
+        .dig-faq-group-title { font-size: 22px !important; }
+        .dig-faq-lede { font-size: 16px !important; }
+        .dig-faq-plus { font-size: 16px !important; }
+        .dig-faq-question { font-size: 16px !important; }
+        .dig-faq-answer { font-size: 16px !important; }
+        .dig-faq-hero-section { padding-top: 40px !important; padding-bottom: 40px !important; }
+        .dig-faq-hero-grid { grid-template-columns: 1fr !important; align-items: start !important; gap: 20px !important; }
+      }
+    </style>
+
+    <div class="dig-faq-pillbar" style="position:sticky;top:80px;z-index:20;overflow-x:auto;gap:8px;padding:14px clamp(24px,5vw,72px);background:rgba(0,22,49,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(235,242,250,.14);">
+      {faqGroups.map((group) => (
+        <a href={`#${group.slug}`} data-rail-link data-target={group.slug} class="dig-faq-pill" style="flex:none;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(235,242,250,.7);text-decoration:none;border:1px solid rgba(235,242,250,.25);white-space:nowrap;transition:color .3s ease,border-color .3s ease,background .3s ease;">
+          {group.label}
+        </a>
+      ))}
+    </div>
+
+    <div class="dig-faq-layout" style="max-width:1440px;margin:0 auto;padding:clamp(40px,5vw,64px) clamp(24px,5vw,72px);display:grid;grid-template-columns:240px 1fr;gap:clamp(32px,4vw,64px);align-items:start;">
+      <nav class="dig-faq-rail" style="position:sticky;top:104px;display:flex;flex-direction:column;">
+        {faqGroups.map((group) => (
+          <a href={`#${group.slug}`} data-rail-link data-target={group.slug} class="dig-faq-rail-link">
+            {group.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="dig-faq-group-list" style="position:relative;border-bottom:1px solid rgba(235,242,250,.14);">
+        {faqGroups.map((group) => (
+          <details id={group.slug} class="dig-faq-group" data-faq-group>
+            <summary class="dig-faq-group-summary" style="position:relative;display:flex;align-items:center;height:96px;box-sizing:border-box;border-top:1px solid rgba(235,242,250,.14);cursor:pointer;list-style:none;padding-left:20px;padding-right:96px;">
+              <span class="dig-faq-group-bar" style="position:absolute;left:0;top:0;bottom:0;width:3px;background:#f0c040;transform-origin:center;transform:scaleY(0);transition:transform .45s cubic-bezier(.16,1,.3,1);"></span>
+              <h2 class="dig-faq-group-title" style="font-weight:900;font-size:clamp(22px,2.4vw,32px);line-height:1;letter-spacing:-.02em;margin:0;color:rgba(235,242,250,.55);transition:color .3s ease;">{group.label}</h2>
+              <span class="dig-faq-group-arrow" style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid rgba(235,242,250,.3);display:flex;align-items:center;justify-content:center;transition:transform .3s ease,border-color .3s ease;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#ebf2fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </summary>
+            <div style="padding:8px 20px 32px;">
+              {group.items.map((item) => (
+                <details class="dig-faq-item" data-faq-item style="border-bottom:1px solid rgba(235,242,250,.14);">
+                  <summary class="dig-faq-item-summary" style="display:flex;align-items:center;gap:20px;padding:20px 0;cursor:pointer;list-style:none;">
+                    <span class="dig-faq-plus" style="flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(235,242,250,.3);display:flex;align-items:center;justify-content:center;font-size:15px;color:rgba(235,242,250,.6);transition:transform .3s ease,border-color .3s ease,color .3s ease;">+</span>
+                    <span class="dig-faq-question" style="font-weight:700;font-size:15px;color:rgba(235,242,250,.85);transition:color .3s ease;">{item.q}</span>
+                  </summary>
+                  <div style="padding:0 0 22px 46px;">
+                    <p class="dig-faq-answer" style="font-size:14px;line-height:1.6;color:rgba(235,242,250,.65);margin:0;max-width:640px;">{item.a}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var groups = Array.prototype.slice.call(document.querySelectorAll('.dig-faq-group'));
+        var railLinks = Array.prototype.slice.call(document.querySelectorAll('[data-rail-link]'));
+        if (!groups.length || !railLinks.length) return;
+
+        var ACTIVE_LINE = 120;
+
+        function setActive(slug) {
+          railLinks.forEach(function (link) {
+            var active = link.getAttribute('data-target') === slug;
+            link.classList.toggle('is-faq-rail-active', active);
+            if (link.classList.contains('dig-faq-pill')) {
+              link.style.color = active ? '#002855' : 'rgba(235,242,250,.7)';
+              link.style.background = active ? '#f0c040' : 'transparent';
+              link.style.borderColor = active ? '#f0c040' : 'rgba(235,242,250,.25)';
+            }
+          });
+        }
+
+        function checkActiveSection() {
+          var current = groups[0];
+          for (var i = 0; i < groups.length; i++) {
+            if (groups[i].getBoundingClientRect().top <= ACTIVE_LINE) current = groups[i];
+          }
+          setActive(current.id);
+        }
+
+        checkActiveSection();
+        window.addEventListener('scroll', checkActiveSection, { passive: true });
+        window.addEventListener('resize', checkActiveSection);
+
+        railLinks.forEach(function (link) {
+          link.addEventListener('click', function () {
+            var target = document.getElementById(link.getAttribute('data-target'));
+            if (target && 'open' in target) target.open = true;
+          });
+        });
+      })();
+
+      (function () {
+        var headings = document.querySelectorAll('.dig-section-typewriter');
+        if (!headings.length) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var typed = new WeakSet();
+        var wrappers = new WeakMap();
+        var periods = new WeakMap();
+
+        headings.forEach(function (h) {
+          var hasPeriod = h.getAttribute('data-typewriter-period') === 'true';
+          h.innerHTML = '';
+          var wrapper = document.createElement('span');
+          h.appendChild(wrapper);
+          wrappers.set(h, wrapper);
+          if (hasPeriod) {
+            var period = document.createElement('span');
+            period.style.cssText = 'color:#f0c040;opacity:0;transition:opacity .25s ease;';
+            period.textContent = '.';
+            h.appendChild(period);
+            periods.set(h, period);
+          }
+        });
+
+        function typeOne(h) {
+          if (typed.has(h)) return;
+          typed.add(h);
+          var text = h.getAttribute('data-typewriter-text') || '';
+          var wrapper = wrappers.get(h);
+          var period = periods.get(h);
+          var i = 0;
+          function tick() {
+            if (i >= text.length) {
+              if (period) period.style.opacity = '1';
+              return;
+            }
+            wrapper.appendChild(document.createTextNode(text[i]));
+            i++;
+            setTimeout(tick, 28 + Math.random() * 25);
+          }
+          setTimeout(tick, 80);
+        }
+
+        function checkOnView() {
+          var vh = window.innerHeight;
+          headings.forEach(function (h) {
+            if (typed.has(h)) return;
+            var r = h.getBoundingClientRect();
+            if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+          });
+        }
+        checkOnView();
+        window.addEventListener('scroll', checkOnView, { passive: true });
+        window.addEventListener('resize', checkOnView);
+      })();
+    </script>
+  </div>
+</Layout>

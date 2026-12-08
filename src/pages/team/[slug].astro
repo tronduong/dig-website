@@ -1,0 +1,455 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { team, OFFICE_ADDRESS } from '../../data/team';
+import {
+  breadcrumbSchema,
+  globalSchemaGraph,
+  mergeSchemaGraph,
+  personSchema,
+  webPageSchema,
+} from '../../lib/seo/schema';
+
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+export function getStaticPaths() {
+  const toSlug = (s: string) =>
+    s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  return team.map((member) => ({
+    params: { slug: toSlug(member.name) },
+    props: { member },
+  }));
+}
+
+const { member } = Astro.props;
+const slug = slugify(member.name);
+const currentIndex = team.findIndex((m) => m.name === member.name);
+const nextMember = team[(currentIndex + 1) % team.length];
+const nextSlug = slugify(nextMember.name);
+const roleMain = member.role.split('\n')[0] ?? member.role;
+const roleSub = member.role.split('\n')[1] ?? '';
+
+const hasContact = Boolean(member.phone || member.email || member.license);
+
+const cardCount = [
+  member.specialties,
+  member.affiliations,
+  member.accomplishments,
+  member.history,
+  member.achievements,
+].filter((list) => list && list.length > 0).length;
+
+const title = `${member.name} | Duong Investment Group`;
+const description = (member.bio[0] ?? '').replace(/\s+/g, ' ').slice(0, 155);
+
+const jsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({ name: title, description, path: `/team/${slug}` }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Our Team', path: '/team' },
+    { name: member.name, path: `/team/${slug}` },
+  ]),
+  personSchema({
+    name: member.name,
+    jobTitle: roleMain,
+    image: member.image,
+    description: member.bio[0] ?? '',
+    url: `/team/${slug}`,
+  }),
+);
+---
+
+<Layout title={title} description={description} canonicalPath={`/team/${slug}`} jsonLd={jsonLd}>
+  <div class="person-page" style="background:#001631;min-height:100vh;">
+    <div class="container mx-auto px-6">
+      <div class="person-topbar">
+        <a href="/team#our-team" class="person-back">&#8592; Back to Team</a>
+        <a href={`/team/${nextSlug}`} class="person-next">Next &#8594;</a>
+      </div>
+    </div>
+
+    <section class="person-editorial" style="background:#001c3f;">
+      <div class="container mx-auto px-6">
+        <div class="person-grid">
+
+          <aside class="person-left">
+            <div class="person-left-panel">
+            <div class="person-photo" data-reveal="0.05">
+              <img src={member.photoSquare ?? member.image} alt={member.name} referrerpolicy="no-referrer" />
+            </div>
+
+            {hasContact && (
+              <div class="person-contact" data-reveal="0.14">
+                <h3 class="person-cred-title">Contact</h3>
+                {(member.phone || member.email) && (
+                  <div class="person-contact-rows">
+                    {member.phone && (
+                      <a class="person-contact-row" href={`tel:${member.phone.replace(/\D/g, '')}`}>
+                        <span class="person-contact-value">{member.phone}</span>
+                        {member.phoneNote && <span class="person-contact-tag">{member.phoneNote}</span>}
+                      </a>
+                    )}
+                    {member.email && (
+                      <a class="person-contact-row" href={`mailto:${member.email}`}>
+                        <span class="person-contact-value">{member.email}</span>
+                      </a>
+                    )}
+                    <p class="person-contact-address">
+                      {OFFICE_ADDRESS.map((line) => <span class="person-contact-value">{line}</span>)}
+                    </p>
+                  </div>
+                )}
+                {member.license && <p class="person-contact-license">Lic. {member.license}</p>}
+              </div>
+            )}
+            </div>
+          </aside>
+
+          <div class="person-right">
+            <span class="person-eyebrow" data-reveal="0.05">Duong Investment Group</span>
+            <h1
+              class="person-name dig-section-typewriter"
+              data-typewriter-text={member.name}
+              data-typewriter-period="false"
+              data-reveal="0.1"
+            >{member.name}</h1>
+            <p class="person-role" data-reveal="0.16">{roleMain}</p>
+            {roleSub && <p class="person-role-sub" data-reveal="0.2">{roleSub}</p>}
+
+            <div class="person-bio">
+              {member.bio.map((para, j) => (
+                <p data-reveal={(0.26 + j * 0.06).toFixed(2)}>{para}</p>
+              ))}
+            </div>
+
+            {member.education && (
+              <div class="person-education" data-reveal="0.5">
+                <h3 class="person-cred-title">Education</h3>
+                <p class="person-education-text">{member.education}</p>
+              </div>
+            )}
+
+          </div>
+
+          {cardCount > 0 && (
+            <div class:list={['person-block-grid', cardCount === 1 && 'person-block-grid--inline']}>
+              {member.specialties && member.specialties.length > 0 && (
+                <div class="person-block" data-reveal="0.3">
+                  <button class="person-block-head" type="button" aria-expanded="false" data-acc-head>
+                    <span class="person-block-caret" aria-hidden="true">+</span>
+                    <h3 class="person-block-title">Specialties</h3>
+                  </button>
+                  <div class="person-block-body" data-acc-body>
+                    <ul class="person-cred-list">
+                      {member.specialties.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              )}
+              {member.affiliations && member.affiliations.length > 0 && (
+                <div class="person-block" data-reveal="0.34">
+                  <button class="person-block-head" type="button" aria-expanded="false" data-acc-head>
+                    <span class="person-block-caret" aria-hidden="true">+</span>
+                    <h3 class="person-block-title">Industry Affiliations</h3>
+                  </button>
+                  <div class="person-block-body" data-acc-body>
+                    <ul class="person-cred-list">
+                      {member.affiliations.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              )}
+              {member.accomplishments && member.accomplishments.length > 0 && (
+                <div class="person-block person-block--deals" data-reveal="0.38">
+                  <button class="person-block-head" type="button" aria-expanded="false" data-acc-head>
+                    <span class="person-block-caret" aria-hidden="true">+</span>
+                    <h3 class="person-block-title">Record Sales</h3>
+                  </button>
+                  <div class="person-block-body" data-acc-body>
+                    <div class="person-deals">
+                      {member.accomplishments.map((deal) => (
+                        <div class="person-deal">
+                          <span class="person-deal-name">{deal.label}</span>
+                          <span class="person-deal-cap">{deal.value.replace(/\s*cap rate\s*$/i, '')}</span>
+                        </div>
+                      ))}
+                      <span class="person-deals-note">Cap Rate</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {member.history && member.history.length > 0 && (
+                <div class="person-block" data-reveal="0.42">
+                  <button class="person-block-head" type="button" aria-expanded="false" data-acc-head>
+                    <span class="person-block-caret" aria-hidden="true">+</span>
+                    <h3 class="person-block-title">Experience</h3>
+                  </button>
+                  <div class="person-block-body" data-acc-body>
+                    <ul class="person-cred-list">
+                      {member.history.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              )}
+              {member.achievements && member.achievements.length > 0 && (
+                <div class="person-block" data-reveal="0.46">
+                  <button class="person-block-head" type="button" aria-expanded="false" data-acc-head>
+                    <span class="person-block-caret" aria-hidden="true">+</span>
+                    <h3 class="person-block-title">Awards</h3>
+                  </button>
+                  <div class="person-block-body" data-acc-body>
+                    <ul class="person-cred-list">
+                      {member.achievements.map((item) => <li>{item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <style>
+    @keyframes personUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+
+    .person-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .person-back, .person-next {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase;
+      color: rgba(235,242,250,.6); padding: 26px 0 4px; transition: color .2s ease;
+    }
+    .person-back:hover, .person-next:hover { color: #f0c040; }
+
+    .person-editorial { padding: clamp(28px,4vw,48px) 0 clamp(72px,9vw,120px); }
+    .person-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(32px,4vw,56px);
+      row-gap: clamp(28px,3vw,44px);
+    }
+    @media (min-width: 900px) {
+      .person-grid { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: clamp(44px,5vw,80px); row-gap: clamp(28px,3vw,44px); }
+      .person-grid { max-width: 1232px; margin-inline: auto; }
+    }
+
+    .person-left-panel { background: #002855; border-top: 3px solid #f0c040; padding: clamp(24px,2.4vw,32px); }
+    @media (min-width: 900px) { .person-left-panel { position: sticky; top: 100px; } }
+    .person-photo { position: relative; width: 100%; max-width: 300px; margin-bottom: clamp(24px,2.6vw,32px); overflow: hidden; border: 1px solid rgba(240,192,64,.3); transition: border-color .4s cubic-bezier(.16,1,.3,1); }
+    .person-photo img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: center; background: #00122a; transition: transform .5s cubic-bezier(.16,1,.3,1); will-change: transform; }
+    .person-photo:hover { border-color: #f0c040; }
+    .person-photo:hover img { transform: scale(1.02); }
+
+    .person-cred { margin-bottom: clamp(22px,2.4vw,30px); }
+    .person-cred:last-child { margin-bottom: 0; }
+    .person-cred-title, .person-block-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase;
+      color: #f0c040; margin: 0 0 14px;
+    }
+    .person-cred-text { color: #ebf2fa; font-size: 14px !important; font-weight: 700; letter-spacing: -.005em; line-height: 1.35 !important; margin: 0; }
+    .person-cred-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .person-cred-list li { position: relative; padding-left: 26px; color: #ebf2fa; font-size: 14px !important; font-weight: 700; letter-spacing: -.005em; line-height: 1.35 !important; }
+    .person-cred-list li::before { content: ''; position: absolute; left: 0; top: 1px; width: 16px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='12' cy='12' r='10' stroke='%23f0c040' stroke-width='2'/%3E%3Cpath d='M8 12.5l2.5 2.5L16 9.5' stroke='%23f0c040' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 16px 16px; }
+    .person-block-grid .person-cred-list li { color: rgba(235,242,250,.78); font-size: 17px !important; font-weight: 400; letter-spacing: normal; line-height: 1.5 !important; }
+    .person-block-grid .person-cred-list li::before { top: 4px; }
+
+    .person-contact { margin-bottom: clamp(22px,2.4vw,30px); }
+    .person-contact:last-child { margin-bottom: 0; }
+    .person-contact-rows { display: flex; flex-direction: column; gap: 10px; }
+    .person-contact-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    a.person-contact-row { align-items: center; min-height: 44px; }
+    .person-contact-rows:has(> a.person-contact-row) { gap: 0; }
+    .person-contact-value {
+      display: block; color: #ebf2fa; font-size: 14px; font-weight: 700;
+      letter-spacing: -.005em; line-height: 1.35; transition: color .2s ease;
+      overflow-wrap: anywhere;
+    }
+    a.person-contact-row:hover .person-contact-value { color: #f0c040; }
+    .person-contact-address { margin: 0; display: flex; flex-direction: column; }
+    .person-contact-tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em;
+      text-transform: uppercase; color: rgba(235,242,250,.65);
+    }
+    .person-contact-license {
+      margin: 10px 0 0;
+      color: #ebf2fa; font-size: 14px !important; font-weight: 700; letter-spacing: -.005em; line-height: 1.35 !important;
+    }
+
+    .person-eyebrow { display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; }
+    .person-name { font-weight: 900; font-size: clamp(40px,5.4vw,72px); line-height: .92; letter-spacing: -.03em; margin: 16px 0 12px; color: #ebf2fa; }
+    .person-role { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: #f0c040; margin: 0; }
+    .person-role-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: rgba(235,242,250,.65); margin: 5px 0 0; }
+    .person-bio { margin-top: clamp(26px,3vw,36px); display: flex; flex-direction: column; gap: 16px; max-width: 700px; }
+    .person-bio p { margin: 0; color: rgba(235,242,250,.74); font-size: 17px !important; line-height: 1.5 !important; }
+
+    .person-education { margin-top: clamp(26px,3vw,34px); max-width: 700px; }
+    .person-education-text {
+      margin: 0; color: rgba(235,242,250,.74);
+      font-size: 17px !important; font-weight: 400; letter-spacing: normal; line-height: 1.5 !important;
+    }
+
+    .person-block { margin-top: 0; }
+    .person-block-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr); align-items: start;
+      gap: clamp(24px,3vw,36px) clamp(32px,4vw,52px);
+    }
+    @media (min-width: 900px) {
+      .person-block-grid { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .person-block-grid--inline { grid-column: 2; grid-template-columns: minmax(0, 440px); }
+    }
+    .person-block-grid > .person-block {
+      margin-top: 0;
+      background: #002855;
+      border-top: 3px solid #f0c040;
+      padding: clamp(22px,2.2vw,30px) clamp(22px,2.2vw,30px) clamp(24px,2.4vw,32px);
+      transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s cubic-bezier(.16,1,.3,1);
+      will-change: transform;
+    }
+    .person-block-grid > .person-block:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px -18px rgba(0,0,0,.75), 0 -1px 0 0 #f0c040;
+    }
+
+    .person-block-head {
+      display: flex; align-items: center; justify-content: flex-start; gap: 20px;
+      width: 100%; margin: 0; padding: 2px 0; min-height: 44px; background: none; border: none;
+      text-align: left; color: inherit; font: inherit; cursor: pointer;
+    }
+    .person-block-head .person-block-title {
+      margin: 0; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere;
+      font-family: inherit; font-size: 18px; font-weight: 900;
+      letter-spacing: -.02em; text-transform: none; color: #ebf2fa;
+    }
+    .person-block-caret {
+      display: flex; align-items: center; justify-content: center; flex: none;
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1px solid rgba(235,242,250,.3); color: rgba(235,242,250,.6);
+      font-size: 15px; line-height: 1;
+      transition: transform .3s ease, border-color .3s ease, color .3s ease;
+    }
+    .person-block-head:hover .person-block-caret { border-color: rgba(235,242,250,.6); }
+    .person-block[data-acc-open="true"] .person-block-caret { transform: rotate(45deg); border-color: #f0c040; color: #f0c040; }
+    @media (max-width: 767.98px) {
+      .person-block-caret { font-size: 16px; }
+    }
+    .person-block-body { display: none; }
+    .person-block[data-acc-open="true"] .person-block-body { display: block; padding-top: 14px; }
+    .person-deals { display: flex; flex-direction: column; max-width: 560px; }
+    .person-deal { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid rgba(235,242,250,.14); }
+    .person-deal-name { color: rgba(235,242,250,.82); line-height: 1.3; }
+    .person-deal-cap { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #f0c040; white-space: nowrap; }
+    .person-deals-note { align-self: flex-end; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: rgba(235,242,250,.38); margin-top: 8px; }
+
+    .person-page.reveal-ready [data-reveal] { opacity: 0; }
+    .person-page.reveal-ready [data-reveal].is-in { animation: personUp .6s cubic-bezier(.16,1,.3,1) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .person-back, .person-next { transition: none; }
+      .person-block-caret { transition: none !important; }
+      .person-page.reveal-ready [data-reveal] { opacity: 1 !important; }
+      .person-page.reveal-ready [data-reveal].is-in { animation: none !important; }
+      .person-photo, .person-photo img, .person-block-grid > .person-block { transition: none !important; }
+      .person-photo:hover img,
+      .person-block-grid > .person-block:hover { transform: none !important; }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      var page = document.querySelector('.person-page');
+      if (!page) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      page.classList.add('reveal-ready');
+      var els = Array.prototype.slice.call(page.querySelectorAll('[data-reveal]'));
+      requestAnimationFrame(function () {
+        els.forEach(function (el) {
+          el.style.animationDelay = (parseFloat(el.getAttribute('data-reveal')) || 0) + 's';
+          el.classList.add('is-in');
+        });
+      });
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var headings = document.querySelectorAll('.dig-section-typewriter');
+      if (!headings.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var typed = new WeakSet();
+      var wrappers = new WeakMap();
+      var periods = new WeakMap();
+
+      headings.forEach(function (h) {
+        var hasPeriod = h.getAttribute('data-typewriter-period') === 'true';
+        h.innerHTML = '';
+        var wrapper = document.createElement('span');
+        h.appendChild(wrapper);
+        wrappers.set(h, wrapper);
+        if (hasPeriod) {
+          var period = document.createElement('span');
+          period.style.cssText = 'color:#f0c040;opacity:0;transition:opacity .25s ease;';
+          period.textContent = '.';
+          h.appendChild(period);
+          periods.set(h, period);
+        }
+      });
+
+      function typeOne(h) {
+        if (typed.has(h)) return;
+        typed.add(h);
+        var text = h.getAttribute('data-typewriter-text') || '';
+        var wrapper = wrappers.get(h);
+        var period = periods.get(h);
+        var i = 0;
+        function tick() {
+          if (i >= text.length) { if (period) period.style.opacity = '1'; return; }
+          wrapper.appendChild(document.createTextNode(text[i]));
+          i++;
+          setTimeout(tick, 28 + Math.random() * 25);
+        }
+        setTimeout(tick, 80);
+      }
+
+      function checkOnView() {
+        var vh = window.innerHeight;
+        headings.forEach(function (h) {
+          if (typed.has(h)) return;
+          var r = h.getBoundingClientRect();
+          if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+        });
+      }
+      checkOnView();
+      window.addEventListener('scroll', checkOnView, { passive: true });
+      window.addEventListener('resize', checkOnView);
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var blocks = Array.prototype.slice.call(document.querySelectorAll('.person-block'));
+      if (!blocks.length) return;
+      var mq = window.matchMedia('(max-width: 767.98px)');
+      blocks.forEach(function (block) {
+        block.setAttribute('data-acc-open', 'false');
+        var head = block.querySelector('[data-acc-head]');
+        if (!head) return;
+        head.addEventListener('click', function () {
+          var isOpen = block.getAttribute('data-acc-open') === 'true';
+          if (mq.matches && !isOpen) {
+            blocks.forEach(function (b) {
+              b.setAttribute('data-acc-open', 'false');
+              var h = b.querySelector('[data-acc-head]');
+              if (h) h.setAttribute('aria-expanded', 'false');
+            });
+          }
+          block.setAttribute('data-acc-open', isOpen ? 'false' : 'true');
+          head.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        });
+      });
+    })();
+  </script>
+</Layout>

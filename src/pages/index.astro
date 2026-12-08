@@ -1,0 +1,1027 @@
+---
+export const prerender = false;
+
+import Layout from '../layouts/Layout.astro';
+import { services } from '../data/services';
+import { LISTINGS_CACHE_CONTROL, shownListings } from '../lib/listings';
+import { CLOSED_DEALS } from '../data/trackRecord';
+import { careerVolumeText, lowestCapRateText, rankInCategoryText, squareFeetSoldText } from '../data/digStats';
+import { displayListingTitle } from '../lib/listingTitle';
+import { seoForStaticPath } from '../lib/seo/meta';
+import {
+  breadcrumbSchema,
+  globalSchemaGraph,
+  mergeSchemaGraph,
+  webPageSchema,
+} from '../lib/seo/schema';
+
+const servicesWithCarousel = services.filter((s) => s.homeCarousel);
+const svcTransitions = Math.max(0, servicesWithCarousel.length - 1);
+
+const SVC_CARD_COLORS = ['#001631', '#001c3f', '#002855', '#001631'];
+function svcCardBackground(index) {
+  return SVC_CARD_COLORS[index] ?? SVC_CARD_COLORS[SVC_CARD_COLORS.length - 1];
+}
+
+Astro.response.headers.set('Cache-Control', LISTINGS_CACHE_CONTROL);
+const featuredProperties = shownListings().slice(0, 3);
+const homeSeo = seoForStaticPath('/');
+const homeJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({ name: homeSeo.title, description: homeSeo.description, path: '/' }),
+  breadcrumbSchema([{ name: 'Home', path: '/' }]),
+);
+
+const homeStats = [
+  { no: '01', label: 'Career Volume', value: careerVolumeText },
+  { no: '02', label: 'Square Feet Sold', value: squareFeetSoldText },
+  { no: '03', label: 'Cap Rates As Low As', value: lowestCapRateText },
+  { no: '04', label: 'Team in Category (OC)', value: rankInCategoryText },
+];
+
+---
+
+<Layout
+  title={homeSeo.title}
+  description={homeSeo.description}
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
+>
+  <div class="dig-home" style="background:#002855;color:#ebf2fa;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;">
+
+    <section class="dig-sec-hero" style="position:relative;padding:44px 0;border-bottom:1px solid rgba(235,242,250,.14);overflow:hidden;background:#002855;">
+      <div style="position:relative;max-width:1320px;margin:0 auto;width:100%;padding:0 clamp(24px,5vw,72px);">
+        <div style="position:relative;max-width:1140px;padding:clamp(10px,1.4vw,20px) 0 0 clamp(24px,3vw,44px);border-left:2px solid #f0c040;">
+          <div data-reveal style="opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;margin-bottom:28px;">National Retail &amp; Industrial Investment Sales</div>
+          <h1 class="dig-hero" data-reveal style="opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.16,1,.3,1) .08s,transform .9s cubic-bezier(.16,1,.3,1) .08s;font-weight:900;font-size:clamp(46px,7.6vw,112px);line-height:.92;letter-spacing:-.035em;margin:0;">
+            Maximum Value<br />Expert<span class="dig-hero-break-sm"><br /></span> <span style="white-space:nowrap;">Execution<span style="display:inline-block;width:.5em;height:.82em;background:#f0c040;margin-left:.12em;vertical-align:baseline;animation:digCaret 1.1s steps(1) infinite;"></span></span>
+          </h1>
+          <p data-reveal style="opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.16,1,.3,1) .18s,transform .8s cubic-bezier(.16,1,.3,1) .18s;max-width:680px;margin:28px 0 0;font-size:clamp(16px,1.4vw,19px);line-height:1.6;color:rgba(235,242,250,.7);">
+            A national retail and industrial investment sales brokerage, Duong Investment Group guides owners from broker opinion of value to close, with institutional rigor on every assignment.
+          </p>
+          <div class="dig-hero-cta" data-reveal style="opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.16,1,.3,1) .26s,transform .8s cubic-bezier(.16,1,.3,1) .26s;display:flex;flex-wrap:wrap;gap:16px;margin-top:44px;">
+            <a href="/contact?intent=valuation" class="dig-btn-primary" style="display:inline-flex;align-items:center;justify-content:center;height:62px;padding:0 38px;background:#f0c040;color:#002855;border:2px solid #f0c040;font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;transition:background-color .2s ease, color .2s ease, border-color .2s ease;">Value My Property</a>
+            <a href="/properties" class="dig-btn-outline" style="display:inline-flex;align-items:center;justify-content:center;height:62px;padding:0 38px;background:transparent;color:#ebf2fa;border:2px solid rgba(235,242,250,.3);font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;transition:background-color .2s ease, color .2s ease, border-color .2s ease;">Explore Listings</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section style="background:#001c3f;border-bottom:1px solid rgba(235,242,250,.14);">
+      <div class="dig-stats-grid" style="max-width:1320px;margin:0 auto;padding:0 clamp(24px,5vw,72px);display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+        {homeStats.map((st, idx) => (
+          <div class="dig-stat-card" style={`padding:clamp(40px,5vw,68px) 24px;border-left:${idx === 0 ? 'none' : '1px solid rgba(235,242,250,.14)'};margin-left:${idx === 0 ? '0' : '-1px'};text-align:center;`}>
+            <div class="dig-stat-card-inner">
+            <div class="dig-stat-value" style="font-weight:900;font-size:clamp(40px,4.6vw,62px);line-height:.9;letter-spacing:-.03em;color:#f0c040;white-space:nowrap;">{st.value}</div>
+            <div class="dig-stat-label" style="margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:rgba(235,242,250,.7);">{st.label}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="dig-services-carousel" style="background:#001631;border-bottom:1px solid rgba(235,242,250,.14);">
+      <div class="dig-svc-pinwrap" style={`--svc-transitions: ${svcTransitions};`}>
+        <div class="dig-svc-sticky">
+          <div class="dig-svc-header">
+            <div data-reveal style="opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);margin-bottom:clamp(16px,2vw,24px);">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;">Services</span>
+              <h2 class="dig-hero dig-section-typewriter" data-typewriter-text="What We Do" data-typewriter-period="false" style="font-weight:900;font-size:clamp(40px,6vw,80px);line-height:.92;letter-spacing:-.035em;margin:18px 0 0;">What We Do</h2>
+            </div>
+            <p data-reveal style="opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1) .1s,transform .7s cubic-bezier(.16,1,.3,1) .1s;font-size:15px;line-height:1.6;color:rgba(235,242,250,.7);margin:0;max-width:none;">Senior brokers, one platform, four ways we drive maximum value across retail and industrial.</p>
+          </div>
+          <div class="dig-svc-stage">
+            {services.map((service, i) => {
+              const c = service.homeCarousel;
+              if (!c) return null;
+              const delays = [0, 90, 180, 260, 340];
+              return (
+                <div class="dig-svc-card" data-idx={i}>
+                  <div class="dig-svc-card-inner" style={`background:${svcCardBackground(i)};box-shadow:inset 0 3px 0 #f0c040, 0 28px 56px -20px rgba(0,0,0,.55);`}>
+
+                    <div class="dig-svc-card-copy">
+                      <h3 data-svc-reveal style={`opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.16,1,.3,1) ${delays[0]}ms,transform .55s cubic-bezier(.16,1,.3,1) ${delays[0]}ms;font-weight:900;font-size:clamp(28px,3vw,42px);line-height:1.05;letter-spacing:-.02em;color:#ebf2fa;margin:0 0 14px;`}>{c.eyebrow}</h3>
+                      <p data-svc-reveal style={`opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.16,1,.3,1) ${delays[1]}ms,transform .55s cubic-bezier(.16,1,.3,1) ${delays[1]}ms;font-weight:800;font-size:clamp(14px,1.3vw,16px);letter-spacing:.01em;color:#f0c040;margin:0 0 18px;`}>{c.headline}</p>
+                      <p data-svc-reveal style={`opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.16,1,.3,1) ${delays[2]}ms,transform .55s cubic-bezier(.16,1,.3,1) ${delays[2]}ms;font-size:15px;line-height:1.6;color:rgba(235,242,250,.7);margin:0 0 18px;`}>{c.body}</p>
+                      <a href={`/services/${service.slug}`} class="dig-svc-cta-btn" data-svc-reveal style={`opacity:0;transform:translateY(18px);transition:opacity .55s cubic-bezier(.16,1,.3,1) ${delays[4]}ms,transform .55s cubic-bezier(.16,1,.3,1) ${delays[4]}ms,background-color .2s ease,color .2s ease;align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border:1.5px solid #f0c040;background:transparent;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f0c040;text-decoration:none;`}>{c.ctaLabel}</a>
+                    </div>
+
+                    <div class="dig-svc-card-checklist" style="background:#001631;">
+                      <span style="display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f0c040;margin-bottom:16px;">{service.featuresSectionTitle ?? 'Key Deliverables'}</span>
+                      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;">
+                        {c.features.map((f) => (
+                          <li style="display:flex;align-items:flex-start;gap:10px;font-size:14px;font-weight:700;letter-spacing:-.005em;line-height:1.3;color:#ebf2fa;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex:none;margin-top:1px;"><circle cx="12" cy="12" r="10" stroke="#f0c040" stroke-width="2" /><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#f0c040" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <button type="button" class="dig-svc-skip" aria-label="Skip to next section" data-svc-skip>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="dig-svc-mnav">
+        <div class="dig-svc-mnav-bar">
+          <button type="button" class="dig-svc-mnav-btn dig-svc-mnav-back" data-svc-nav="back" disabled>Back</button>
+          <button type="button" class="dig-svc-mnav-btn dig-svc-mnav-next" data-svc-nav="next">Next &#8594;</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="dig-listings-pin" style="background:#002855;border-bottom:1px solid rgba(235,242,250,.14);">
+      <div class="dig-listings-pinwrap">
+        <div class="dig-listings-sticky">
+          <div style="max-width:1320px;margin:0 auto;width:100%;box-sizing:border-box;padding:0 clamp(24px,5vw,72px);">
+            <div data-reveal style="opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);margin-bottom:clamp(32px,4vw,56px);">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;">On the Market</span>
+              <h2 class="dig-hero dig-section-typewriter" data-typewriter-text="Featured Listings" data-typewriter-period="false" style="font-weight:900;font-size:clamp(40px,6vw,80px);line-height:.92;letter-spacing:-.035em;margin:18px 0 0;">Featured Listings</h2>
+            </div>
+            <div class="dig-listings-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(20px,2vw,28px);">
+              {featuredProperties.map((property, idx) => {
+                const inEscrow = property.status === 'In Escrow';
+                return (
+                  <a
+                    href={`/properties/${property.id}`}
+                    class="dig-listing-card"
+                    data-card-reveal
+                    style={`opacity:0;transform:translateY(64px);transition:opacity .55s cubic-bezier(.16,1,.3,1) ${idx * 80}ms,transform .55s cubic-bezier(.16,1,.3,1) ${idx * 80}ms;display:block;text-decoration:none;color:inherit;`}
+                  >
+                    <div class="dig-listing-card-inner" style="display:flex;flex-direction:column;height:100%;background:#001c3f;border:1px solid rgba(235,242,250,.14);box-shadow:inset 0 3px 0 #f0c040, inset 0 -3px 0 #f0c040, 0 28px 56px -20px rgba(0,0,0,.55);transition:background-color .28s ease, border-color .28s ease, transform .4s cubic-bezier(.16,1,.3,1);">
+                      <div style="position:relative;aspect-ratio:16/10;overflow:hidden;">
+                        <img src={property.image} alt={displayListingTitle(property.title)} style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
+                        {inEscrow && <span class="dig-escrow-tag">In Escrow</span>}
+                      </div>
+                      <div style="padding:24px;display:flex;flex-direction:column;flex:1;">
+                        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f0c040;margin-bottom:14px;">{property.location}</span>
+                        <h3 style="font-weight:800;font-size:18px;line-height:1.25;letter-spacing:-.01em;margin:0;">{displayListingTitle(property.title)}</h3>
+                      </div>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+            <div class="dig-lst-mnav">
+              <a href="/properties" class="dig-lst-viewall">View All Listings</a>
+              <button type="button" class="dig-svc-mnav-btn dig-svc-mnav-next" data-lst-nav="next">Next &#8594;</button>
+            </div>
+            <div class="dig-listings-cta-wrap" style="display:flex;justify-content:center;margin-top:clamp(32px,4vw,48px);">
+              <a href="/properties" class="dig-svc-cta-btn dig-listings-cta" data-card-reveal style="opacity:0;transform:translateY(64px);transition:opacity .55s cubic-bezier(.16,1,.3,1) 240ms,transform .55s cubic-bezier(.16,1,.3,1) 240ms,background-color .2s ease,color .2s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border:1.5px solid #f0c040;background:transparent;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#f0c040;text-decoration:none;">View All Listings</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dig-closings-band" style="background:#001631;border-bottom:1px solid rgba(235,242,250,.14);padding:clamp(48px,5vw,72px) 0;">
+      <div style="max-width:1320px;margin:0 auto;width:100%;box-sizing:border-box;padding:0 clamp(24px,5vw,72px);">
+
+        <div class="dig-closings-band-head" style="display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,4vw,64px);align-items:end;">
+          <div data-reveal style="opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#f0c040;">Track Record</span>
+            <h2 class="dig-hero dig-section-typewriter" data-typewriter-text="Closing History" data-typewriter-period="false" style="font-weight:900;font-size:clamp(40px,6vw,80px);line-height:.92;letter-spacing:-.035em;margin:18px 0 0;">Closing History</h2>
+            <p style="max-width:520px;margin:20px 0 0;font-size:clamp(16px,1.4vw,18px);line-height:1.75;color:rgba(235,242,250,.55);">Closed deals across retail and industrial, nationwide.</p>
+          </div>
+
+          {
+            CLOSED_DEALS !== null && (
+              <div class="dig-closings-total-wrap" data-reveal style="opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1) .1s,transform .7s cubic-bezier(.16,1,.3,1) .1s;">
+                <div class="dig-closings-total-label" style="display:flex;align-items:flex-end;width:fit-content;border-bottom:1px solid rgba(235,242,250,.14);padding-bottom:12px;margin-bottom:24px;">
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:rgba(235,242,250,.65);">Closed deals</span>
+                </div>
+                <div id="dig-closings-total" data-target={CLOSED_DEALS} style="font-weight:900;font-size:clamp(65px,9vw,115px);line-height:.92;letter-spacing:-.035em;color:#f0c040;">{CLOSED_DEALS}</div>
+              </div>
+            )
+          }
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <style is:global>
+    @keyframes digCaret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .dig-sec-hero h1 span[style*="digCaret"] { animation: none !important; } }
+    .dig-hero-break-sm { display: none; }
+    @media (max-width: 1023px) { .dig-hero-break-sm { display: inline; } }
+    @media (max-width: 767.98px) {
+      h1.dig-hero { font-size: clamp(34px, 9vw, 42px) !important; }
+      .dig-hero-break-sm { display: none !important; }
+      .dig-hero-cta { margin-top: 21px !important; flex-wrap: nowrap !important; gap: 10px !important; }
+      .dig-hero-cta a { flex: 0 1 auto !important; min-width: 0 !important; height: 46px !important; padding-left: 12px !important; padding-right: 12px !important; letter-spacing: .08em !important; text-align: center !important; line-height: 1.2 !important; }
+    }
+    @media (max-width: 767.98px) {
+      .dig-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .dig-stat-card { padding: 20px 8px !important; border-left: none !important; margin-left: 0 !important; }
+      .dig-stat-card:nth-child(even) { border-left: 1px solid rgba(235,242,250,.14) !important; }
+      .dig-stat-card:nth-child(-n+2) { padding-top: 40px !important; border-bottom: 1px solid rgba(235,242,250,.14); }
+      .dig-stat-card:nth-child(n+3) { padding-bottom: 40px !important; }
+      .dig-stat-value { font-size: 36px !important; }
+      .dig-stat-label { margin-top: 10px !important; }
+    }
+
+    @media (max-width: 767.98px) {
+      .dig-sec-hero { padding-top: 40px !important; padding-bottom: 28px !important; }
+      .dig-svc-header { padding-top: 40px !important; }
+      .dig-svc-mnav-bar { padding-bottom: 40px !important; }
+      .dig-listings-sticky { padding-top: 40px !important; padding-bottom: 40px !important; }
+      #dig-closings-band { padding-top: 40px !important; padding-bottom: 40px !important; }
+    }
+
+    .dig-svc-pinwrap { position: relative; height: calc(100vh - 81px + var(--svc-transitions, 3) * 70vh); height: calc(100svh - 81px + var(--svc-transitions, 3) * 70vh); }
+    .dig-svc-sticky { position: sticky; top: 81px; height: calc(100vh - 81px); height: calc(100svh - 81px); overflow: hidden; display: flex; flex-direction: column; }
+    .dig-svc-header { flex: none; max-width: 1320px; margin: 0 auto; width: 100%; box-sizing: border-box; padding: clamp(32px, 4.5vw, 56px) clamp(24px, 5vw, 72px) clamp(12px, 1.6vw, 18px); }
+    .dig-svc-stage { position: relative; flex: 1 1 auto; min-height: 0; perspective: 1600px; perspective-origin: 50% 30%; }
+    .dig-svc-card {
+      position: absolute; top: 41px; left: 0; right: 0; margin: 0 auto;
+      width: min(960px, 73.6vw); height: max-content; max-height: calc(100% - 41px);
+      will-change: transform, opacity;
+    }
+    .dig-svc-card-inner {
+      position: relative; width: 100%; height: auto; background: #001c3f; border: 1px solid rgba(235, 242, 250, .14);
+      display: flex; align-items: flex-start; gap: clamp(24px, 3vw, 44px); padding: 40px; box-sizing: border-box; overflow: hidden;
+    }
+    .dig-svc-card-copy { flex: 1 1 56%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+    .dig-svc-card-checklist { flex: 1 1 36%; min-width: 0; align-self: center; display: flex; flex-direction: column; justify-content: center; border: 1px solid rgba(235, 242, 250, .14); padding: clamp(14px, 1.6vw, 20px) clamp(20px, 2.2vw, 28px); box-sizing: border-box; }
+    .dig-svc-card-checklist li { font-size: 14px !important; line-height: 1.3 !important; }
+
+    .dig-svc-skip { display: none; }
+    @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+      .dig-svc-skip {
+        display: flex; align-items: center; justify-content: center;
+        position: absolute; left: 50%; bottom: calc(clamp(14px, 2.5vh, 30px) + 15px); transform: translateX(-50%);
+        width: 46px; height: 46px; border-radius: 50%; z-index: 20; padding: 0;
+        background: rgba(0, 22, 49, .72); border: 1.5px solid rgba(240, 192, 64, .55); color: #f0c040;
+        cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+        transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+        animation: digSkipBob 1.9s ease-in-out infinite;
+      }
+      .dig-svc-skip:hover { background: #f0c040; color: #002855; border-color: #f0c040; animation-play-state: paused; }
+      .dig-svc-skip:focus-visible { outline: 2px solid #f0c040; outline-offset: 3px; }
+      .dig-svc-skip svg { width: 22px; height: 22px; }
+    }
+    @keyframes digSkipBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 5px); } }
+    @media (prefers-reduced-motion: reduce) { .dig-svc-skip { animation: none; } }
+
+    .dig-svc-mnav { display: none; }
+    .dig-svc-dots { display: flex; justify-content: center; gap: 9px; padding: 12px 0 2px; }
+    .dig-svc-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(235, 242, 250, .14); transition: background .22s ease, width .22s ease; }
+    .dig-svc-dots span.is-on { background: #f0c040; width: 22px; border-radius: 5px; }
+    .dig-svc-mnav-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(20px, 5vw, 72px) 18px; }
+    .dig-svc-mnav-btn { appearance: none; font-family: inherit; font-weight: 800; cursor: pointer; border-radius: 3px; transition: opacity .2s ease, background-color .2s ease, transform .05s ease; }
+    .dig-svc-mnav-btn:active { transform: translateY(1px); }
+    .dig-svc-mnav-back { background: transparent; border: 1.5px solid rgba(235, 242, 250, .22); color: rgba(235, 242, 250, .7); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; padding: 13px 20px; }
+    .dig-svc-mnav-back[disabled] { opacity: 0; pointer-events: none; }
+    .dig-svc-mnav-counter { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .14em; color: rgba(235, 242, 250, .7); font-variant-numeric: tabular-nums; }
+    .dig-svc-mnav-next { background: #f0c040; border: 1.5px solid #f0c040; color: #002855; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 13px 26px; }
+
+    @media (min-width: 900px) and (max-height: 820px) and (prefers-reduced-motion: no-preference) {
+      .dig-svc-header { padding-top: 24px; padding-bottom: 10px; }
+      .dig-svc-header > [data-reveal]:first-child { margin-bottom: 12px !important; }
+      .dig-svc-header h2 { font-size: clamp(40px, 8vh, 64px) !important; margin-top: 10px !important; }
+      .dig-svc-card { top: 20px; max-height: calc(100% - 20px); }
+      .dig-svc-card-inner { padding: 28px 32px; }
+    }
+    @media (min-width: 900px) and (max-height: 699px) and (prefers-reduced-motion: no-preference) {
+      .dig-svc-skip { display: none; }
+    }
+
+    @media (max-width: 899px) {
+      .dig-svc-pinwrap { height: auto; }
+      .dig-svc-sticky { position: relative; top: auto; height: auto; overflow: visible; display: block; }
+      .dig-svc-stage {
+        position: static; height: auto; perspective: none;
+        display: flex; flex-direction: row; gap: 0;
+        overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        padding: 4px 0 6px; scrollbar-width: none;
+      }
+      .dig-svc-stage::-webkit-scrollbar { display: none; }
+      .dig-svc-card {
+        position: static; inset: auto; margin: 0; transform: none !important;
+        flex: 0 0 100%; width: 100%; height: auto; display: flex;
+        padding: 0 clamp(20px, 5vw, 72px); scroll-snap-align: center;
+      }
+      .dig-svc-card-inner { flex-direction: column; height: auto; align-items: stretch; flex: 1; gap: 18px; padding: 29px 22px 14px; }
+      .dig-svc-card-copy { display: contents; }
+      .dig-svc-card-copy > [data-svc-reveal] { margin: 0 !important; }
+      .dig-svc-card-checklist { flex: none; align-self: stretch; }
+      .dig-svc-cta-btn { order: 1; align-self: center !important; margin-top: 0 !important; }
+      .dig-svc-mnav { display: block; }
+      .dig-svc-card-copy > h3 { font-size: 22px !important; line-height: 1.08 !important; }
+      .dig-svc-card-copy > p:nth-of-type(1) { font-size: 16px !important; line-height: 1.35 !important; }
+      .dig-svc-card-copy > p:nth-of-type(2) { font-size: 16px !important; line-height: 1.5 !important; }
+      .dig-svc-card-checklist { padding: 14px 16px !important; }
+      .dig-svc-card-checklist > span { margin-bottom: 10px !important; }
+      .dig-svc-card-checklist ul { gap: 9px !important; }
+      .dig-svc-card-checklist li { font-size: 15px !important; line-height: 1.3 !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dig-svc-pinwrap { height: auto; }
+      .dig-svc-sticky { position: relative; top: auto; height: auto; overflow: visible; display: block; }
+      .dig-svc-stage { position: static; height: auto; perspective: none; display: flex; flex-direction: column; gap: clamp(24px, 3vw, 40px); overflow: visible; scroll-snap-type: none; padding: 0 clamp(24px, 5vw, 72px); }
+      .dig-svc-card { position: static; inset: auto; margin: 0; width: 100%; height: auto; transform: none !important; flex: none; scroll-snap-align: none; }
+      .dig-svc-card-inner { flex-direction: column; height: auto; }
+      .dig-svc-mnav { display: none; }
+    }
+
+    .dig-listings-pinwrap { position: relative; height: calc(100vh - 81px + 60vh); height: calc(100svh - 81px + 60vh); }
+    .dig-listings-sticky { position: sticky; top: 81px; height: calc(100vh - 81px); height: calc(100svh - 81px); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+
+    @media (max-width: 899px), (prefers-reduced-motion: reduce) {
+      .dig-listings-pinwrap { height: auto; }
+      .dig-listings-sticky { position: relative; top: auto; height: auto; overflow: visible; display: block; }
+    }
+
+    .dig-lst-mnav { display: none; }
+    @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+      .dig-listings-grid {
+        display: flex !important; gap: 0 !important;
+        overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 8px;
+      }
+      .dig-listings-grid::-webkit-scrollbar { display: none; }
+      .dig-listings-grid > .dig-listing-card { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+      .dig-lst-mnav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; }
+      .dig-lst-viewall {
+        display: inline-flex; align-items: center; justify-content: center; height: 47px; padding: 0 18px;
+        border: 1.5px solid #f0c040; color: #f0c040; text-decoration: none; font-size: 11px; font-weight: 800;
+        letter-spacing: .18em; text-transform: uppercase; white-space: nowrap;
+      }
+      .dig-listings-cta-wrap { display: none !important; }
+    }
+
+    @media (min-width: 900px) and (max-height: 820px) and (prefers-reduced-motion: no-preference) {
+      .dig-listings-sticky > div > [data-reveal]:first-child { margin-bottom: 24px !important; }
+      .dig-listings-sticky h2 { font-size: clamp(40px, 8vh, 64px) !important; margin-top: 10px !important; }
+      .dig-listings-sticky > div > div:last-child { margin-top: 20px !important; }
+      .dig-listings-sticky .dig-listing-card-inner > div:first-child { aspect-ratio: 16 / 9 !important; }
+    }
+    @media (min-width: 900px) and (max-height: 699px) and (prefers-reduced-motion: no-preference) {
+      .dig-listings-sticky .dig-listing-card-inner > div:first-child { aspect-ratio: 2 / 1 !important; }
+    }
+
+    @media (hover: hover) {
+      #dig-closings-meter:hover .dig-closings-seg { filter: brightness(.5) saturate(.75); }
+      #dig-closings-meter:hover .dig-closings-seg:hover { filter: none; }
+      .dig-closings-legend-seg { transition: opacity .25s ease; }
+      #dig-closings-meter:hover ~ #dig-closings-legend .dig-closings-legend-seg { opacity: .4; }
+      #dig-closings-meter:hover ~ #dig-closings-legend .dig-closings-legend-seg[data-active] { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dig-closings-seg, .dig-closings-legend-seg { transition: none !important; }
+    }
+
+    @media (max-width: 899px) {
+      .dig-closings-band-head { grid-template-columns: 1fr !important; align-items: start !important; }
+      .dig-closings-band-legend { flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+      .dig-closings-band-legend .dig-closings-legend-seg { width: auto !important; gap: 6px !important; }
+      .dig-closings-band-legend .dig-closings-legend-seg > span:first-child { width: 9px !important; height: 9px !important; }
+      .dig-closings-band-legend .dig-closings-legend-seg > span:last-child { letter-spacing: .06em !important; }
+      .dig-closings-band-bytype { display: none; }
+    }
+
+    @media (max-width: 767.98px) {
+      .dig-closings-total-wrap { display: flex; align-items: center; gap: 18px; }
+      .dig-closings-total-label {
+        display: block !important; width: min-content !important;
+        border-bottom: none !important; border-right: 1px solid rgba(235, 242, 250, .14);
+        padding: 2px 18px 2px 0 !important; margin: 0 !important;
+      }
+    }
+  </style>
+
+  <script is:inline>
+    (function () {
+      function checkReveal() {
+        var vh = window.innerHeight;
+        document.querySelectorAll('[data-reveal]:not([data-revealed])').forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.top < vh * 0.92 && r.bottom > 0) {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+            el.setAttribute('data-revealed', '');
+          }
+        });
+      }
+      checkReveal();
+      window.addEventListener('scroll', checkReveal, { passive: true });
+      window.addEventListener('resize', checkReveal);
+    })();
+
+    (function () {
+      var headings = document.querySelectorAll('.dig-section-typewriter');
+      if (!headings.length) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var typed = new WeakSet();
+      var wrappers = new WeakMap();
+      var periods = new WeakMap();
+
+      headings.forEach(function (h) {
+        var hasPeriod = h.getAttribute('data-typewriter-period') === 'true';
+        h.innerHTML = '';
+        var wrapper = document.createElement('span');
+        h.appendChild(wrapper);
+        wrappers.set(h, wrapper);
+        if (hasPeriod) {
+          var period = document.createElement('span');
+          period.style.cssText = 'color:#f0c040;opacity:0;transition:opacity .25s ease;';
+          period.textContent = '.';
+          h.appendChild(period);
+          periods.set(h, period);
+        }
+      });
+
+      function typeOne(h) {
+        if (typed.has(h)) return;
+        typed.add(h);
+        var text = h.getAttribute('data-typewriter-text') || '';
+        var wrapper = wrappers.get(h);
+        var period = periods.get(h);
+        var i = 0;
+        function tick() {
+          if (i >= text.length) {
+            if (period) period.style.opacity = '1';
+            return;
+          }
+          wrapper.appendChild(document.createTextNode(text[i]));
+          i++;
+          setTimeout(tick, 28 + Math.random() * 25);
+        }
+        setTimeout(tick, 80);
+      }
+
+      function checkOnView() {
+        var vh = window.innerHeight;
+        headings.forEach(function (h) {
+          if (typed.has(h)) return;
+          var r = h.getBoundingClientRect();
+          if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+        });
+      }
+      checkOnView();
+      window.addEventListener('scroll', checkOnView, { passive: true });
+      window.addEventListener('resize', checkOnView);
+    })();
+
+    (function () {
+      var section = document.getElementById('dig-services-carousel');
+      if (!section) return;
+      var pinwrap = section.querySelector('.dig-svc-pinwrap');
+      var sticky = section.querySelector('.dig-svc-sticky');
+      var cards = Array.prototype.slice.call(section.querySelectorAll('.dig-svc-card'));
+      if (!pinwrap || !sticky || !cards.length) return;
+
+      var cardCount = cards.length;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var mq = window.matchMedia('(max-width: 899px)');
+      var revealed = new WeakSet();
+
+      var skipBtn = section.querySelector('[data-svc-skip]');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', function () {
+          var nextSec = section.nextElementSibling;
+          while (nextSec && nextSec.tagName !== 'SECTION') nextSec = nextSec.nextElementSibling;
+          if (nextSec) {
+            var y = nextSec.getBoundingClientRect().top + window.pageYOffset - 81;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+        });
+      }
+
+      function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+      function revealCard(card) {
+        if (!card || revealed.has(card)) return;
+        revealed.add(card);
+        card.querySelectorAll('[data-svc-reveal]').forEach(function (el) {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        });
+      }
+
+      if (reduce) {
+        cards.forEach(revealCard);
+        return;
+      }
+
+      var ctrl = null;
+      var rafId = null;
+      var dotsWrapEl = section.querySelector('[data-svc-dots]');
+      function teardown() {
+        if (ctrl) ctrl.abort();
+        ctrl = null;
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null;
+        cards.forEach(function (card) {
+          card.style.transform = '';
+          card.style.transformOrigin = '';
+          card.style.opacity = '';
+          card.style.zIndex = '';
+        });
+        if (dotsWrapEl) dotsWrapEl.innerHTML = '';
+      }
+
+      function setupMobile(signal) {
+        cards.forEach(revealCard);
+        var stageEl = section.querySelector('.dig-svc-stage');
+        var dotsWrap = section.querySelector('[data-svc-dots]');
+        var backBtn = section.querySelector('[data-svc-nav="back"]');
+        var nextBtn = section.querySelector('[data-svc-nav="next"]');
+        var counterEl = section.querySelector('[data-svc-counter]');
+        var pad = function (n) { return (n + 1 < 10 ? '0' : '') + (n + 1); };
+        var idx = 0;
+        if (dotsWrap) {
+          for (var di = 0; di < cardCount; di++) {
+            var dot = document.createElement('span');
+            if (di === 0) dot.className = 'is-on';
+            dotsWrap.appendChild(dot);
+          }
+        }
+        var syncNav = function (i) {
+          idx = i;
+          if (dotsWrap) Array.prototype.forEach.call(dotsWrap.children, function (d, dj) { d.classList.toggle('is-on', dj === i); });
+          if (counterEl) counterEl.textContent = pad(i) + ' / ' + pad(cardCount - 1);
+          if (backBtn) backBtn.disabled = (i === 0);
+          if (nextBtn) nextBtn.innerHTML = (i === cardCount - 1) ? '↺ Start over' : 'Next →';
+        };
+        var gotoCard = function (i) {
+          var t = Math.max(0, Math.min(cardCount - 1, i));
+          cards[t].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        };
+        if (stageEl) {
+          stageEl.addEventListener('scroll', function () {
+            var i = Math.round(stageEl.scrollLeft / (stageEl.scrollWidth / cardCount));
+            i = Math.max(0, Math.min(cardCount - 1, i));
+            if (i !== idx) syncNav(i);
+          }, { passive: true, signal: signal });
+        }
+        if (backBtn) backBtn.addEventListener('click', function () { gotoCard(idx - 1); }, { signal: signal });
+        if (nextBtn) nextBtn.addEventListener('click', function () { gotoCard(idx === cardCount - 1 ? 0 : idx + 1); }, { signal: signal });
+        syncNav(0);
+      }
+
+      function setupDesktop(signal) {
+
+      cards.forEach(function (card, i) { card.style.zIndex = String(cardCount - i); });
+
+      var progressPerCard = 1 / Math.max(1, cardCount - 1);
+
+      function exitProgressFor(totalProgress, index) {
+        if (index >= cardCount - 1) return 0;
+        var start = index * progressPerCard;
+        var end = start + progressPerCard;
+        return clamp((totalProgress - start) / (end - start), 0, 1);
+      }
+
+      function render(totalProgress) {
+        var activeIndex = cardCount - 1;
+        for (var i = 0; i < cardCount - 1; i++) {
+          if (exitProgressFor(totalProgress, i) < 1) { activeIndex = i; break; }
+        }
+
+        cards.forEach(function (card, index) {
+          if (index < activeIndex) {
+            card.style.transformOrigin = 'center top';
+            card.style.transform = 'translate3d(-30px, -120vh, 0) rotateZ(-7deg) scale(0.96)';
+            card.style.opacity = '0';
+            return;
+          }
+
+          if (index === activeIndex) {
+            var raw = exitProgressFor(totalProgress, index);
+            var eased = easeInOutCubic(raw);
+            var y = -eased * 120;
+            var rotate = eased * (index % 2 === 0 ? -7 : 7);
+            var x = eased * -30;
+            var scale = 1 - eased * 0.04;
+            var opacity = raw > 0.75 ? 1 - (raw - 0.75) / 0.25 : 1;
+            card.style.transformOrigin = 'center top';
+            card.style.transform =
+              'translate3d(' + x + 'px, ' + y + 'vh, 0) rotateZ(' + rotate + 'deg) scale(' + scale + ')';
+            card.style.opacity = String(opacity);
+            revealCard(card);
+            if (raw > 0) revealCard(cards[index + 1]);
+            return;
+          }
+
+          var depth = index - activeIndex;
+          if (depth === 1) {
+            var settle = easeOutCubic(exitProgressFor(totalProgress, activeIndex));
+            card.style.transformOrigin = 'center bottom';
+            card.style.transform =
+              'translate3d(0, ' + ((1 - settle) * 12) + 'px, 0) rotateX(' + ((1 - settle) * 5) + 'deg) scale(' + (1 - (1 - settle) * 0.03) + ')';
+            card.style.opacity = '1';
+            return;
+          }
+
+          card.style.transformOrigin = 'center bottom';
+          card.style.transform =
+            'translate3d(0, ' + (depth * 12) + 'px, 0) rotateX(' + (depth * 5) + 'deg) scale(' + (1 - depth * 0.025) + ')';
+          card.style.opacity = '1';
+        });
+      }
+
+      var targetProgress = 0;
+      var currentProgress = 0;
+
+      function tick() {
+        currentProgress += (targetProgress - currentProgress) * 0.12;
+        if (Math.abs(targetProgress - currentProgress) < 0.0005) currentProgress = targetProgress;
+        render(currentProgress);
+        if (currentProgress !== targetProgress) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function computeTargetProgress() {
+        var sectionTop = pinwrap.offsetTop;
+        var sectionHeight = pinwrap.offsetHeight;
+        var stickyHeight = sticky.offsetHeight;
+        var scrollStart = sectionTop;
+        var scrollEnd = sectionTop + sectionHeight - stickyHeight;
+        return scrollEnd > scrollStart ? clamp((window.scrollY - scrollStart) / (scrollEnd - scrollStart), 0, 1) : 0;
+      }
+
+      function update() {
+        targetProgress = computeTargetProgress();
+        if (rafId === null) rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('scroll', update, { passive: true, signal: signal });
+      window.addEventListener('resize', update, { signal: signal });
+
+      targetProgress = currentProgress = computeTargetProgress();
+      revealCard(cards[0]);
+      render(currentProgress);
+      }
+
+      function setup() {
+        teardown();
+        ctrl = new AbortController();
+        if (mq.matches) setupMobile(ctrl.signal);
+        else setupDesktop(ctrl.signal);
+      }
+      setup();
+      mq.addEventListener('change', setup);
+    })();
+
+    (function () {
+      var primary = document.querySelector('.dig-btn-primary');
+      if (primary) {
+        primary.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          primary.style.backgroundColor = 'transparent';
+          primary.style.color = '#f0c040';
+        });
+        primary.addEventListener('mouseleave', function () {
+          primary.style.backgroundColor = '#f0c040';
+          primary.style.color = '#002855';
+        });
+      }
+      var outline = document.querySelector('.dig-btn-outline');
+      if (outline) {
+        outline.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          outline.style.borderColor = '#f0c040';
+          outline.style.color = '#f0c040';
+        });
+        outline.addEventListener('mouseleave', function () {
+          outline.style.borderColor = 'rgba(235,242,250,.3)';
+          outline.style.color = '#ebf2fa';
+        });
+      }
+    })();
+
+    (function () {
+      var btns = document.querySelectorAll('.dig-svc-cta-btn');
+      btns.forEach(function (btn) {
+        btn.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          btn.style.backgroundColor = '#f0c040';
+          btn.style.color = '#002855';
+        });
+        btn.addEventListener('mouseleave', function () {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = '#f0c040';
+        });
+      });
+    })();
+
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var mq = window.matchMedia('(max-width: 899px)');
+      var cardsPinned = !mq.matches && !reduce;
+      var PINNED_CLASSES = ['dig-listing-card', 'dig-listings-cta'];
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-card-reveal]')).filter(function (el) {
+        return cardsPinned ? !PINNED_CLASSES.some(function (c) { return el.classList.contains(c); }) : true;
+      });
+      if (!cards.length) return;
+
+      function revealCard(el) {
+        if (el.hasAttribute('data-card-revealed')) return;
+        if (el.hasAttribute('data-card-pinned')) return;
+        el.setAttribute('data-card-revealed', '');
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+
+      var vh = window.innerHeight;
+      var alreadyVisible = [];
+      var pending = [];
+      cards.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < vh && r.bottom > 0) {
+          alreadyVisible.push(el);
+        } else {
+          pending.push(el);
+        }
+      });
+
+      if (alreadyVisible.length) {
+        setTimeout(function () { alreadyVisible.forEach(revealCard); }, 150);
+      }
+
+      if (!pending.length) return;
+
+      function checkCardReveal() {
+        var vh2 = window.innerHeight;
+        pending.forEach(function (el) {
+          if (el.hasAttribute('data-card-revealed')) return;
+          var r = el.getBoundingClientRect();
+          if (r.top < vh2 && r.bottom > 0) revealCard(el);
+        });
+      }
+      window.addEventListener('scroll', checkCardReveal, { passive: true });
+      window.addEventListener('resize', checkCardReveal);
+    })();
+
+    function initPinnedCardGroup(sectionId, pinwrapClass, stickyClass, itemSelector) {
+      var section = document.getElementById(sectionId);
+      if (!section) return;
+      var pinwrap = section.querySelector('.' + pinwrapClass);
+      var sticky = section.querySelector('.' + stickyClass);
+      var cards = Array.prototype.slice.call(section.querySelectorAll(itemSelector));
+      if (!pinwrap || !sticky || !cards.length) return;
+
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var mq = window.matchMedia('(max-width: 899px)');
+      if (reduce) return;
+      var ctrl = null;
+      var rafId = null;
+      var savedTransitions = cards.map(function (card) { return card.style.transition; });
+      function teardown() {
+        if (ctrl) ctrl.abort();
+        ctrl = null;
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null;
+        cards.forEach(function (card, i) {
+          card.removeAttribute('data-card-pinned');
+          card.style.transition = savedTransitions[i];
+          card.style.transform = 'none';
+          card.style.opacity = '1';
+          card.setAttribute('data-card-revealed', '');
+        });
+      }
+      function onWidth() {
+        teardown();
+        if (!mq.matches) {
+          ctrl = new AbortController();
+          setupPinned(ctrl.signal);
+        }
+      }
+      mq.addEventListener('change', onWidth);
+      if (!mq.matches) {
+        ctrl = new AbortController();
+        setupPinned(ctrl.signal);
+      }
+
+      function setupPinned(signal) {
+      cards.forEach(function (card) {
+        card.style.transition = 'none';
+        card.removeAttribute('data-card-revealed');
+        card.setAttribute('data-card-pinned', '');
+      });
+
+      function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      var CARD_DELAY = 0.1;
+      function render(progress) {
+        cards.forEach(function (card, idx) {
+          var delay = idx * CARD_DELAY;
+          var cardProgress = clamp((progress - delay) / (1 - delay), 0, 1);
+          var eased = easeOutCubic(cardProgress);
+          var startOffset = window.innerHeight * 0.65;
+          var y = (1 - eased) * startOffset;
+          var rotate = (1 - eased) * 5;
+          var scale = 1 - (1 - eased) * 0.025;
+          card.style.transform = 'perspective(1600px) translate3d(0, ' + y + 'px, 0) rotateX(' + rotate + 'deg) scale(' + scale + ')';
+          card.style.opacity = String(eased);
+        });
+      }
+
+      var targetProgress = 0;
+      var currentProgress = 0;
+
+      function tick() {
+        currentProgress += (targetProgress - currentProgress) * 0.14;
+        if (Math.abs(targetProgress - currentProgress) < 0.0005) currentProgress = targetProgress;
+        render(currentProgress);
+        if (currentProgress !== targetProgress) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function computeTargetProgress() {
+        var sectionTop = pinwrap.offsetTop;
+        var sectionHeight = pinwrap.offsetHeight;
+        var stickyHeight = sticky.offsetHeight;
+        var scrollStart = sectionTop - window.innerHeight * 0.5;
+        var scrollEnd = sectionTop + sectionHeight - stickyHeight;
+        return scrollEnd > scrollStart ? clamp((window.scrollY - scrollStart) / (scrollEnd - scrollStart), 0, 1) : 1;
+      }
+
+      function update() {
+        targetProgress = computeTargetProgress();
+        if (rafId === null) rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('scroll', update, { passive: true, signal: signal });
+      window.addEventListener('resize', update, { signal: signal });
+
+      targetProgress = currentProgress = computeTargetProgress();
+      render(currentProgress);
+      }
+    }
+
+    initPinnedCardGroup('dig-listings-pin', 'dig-listings-pinwrap', 'dig-listings-sticky', '.dig-listing-card, .dig-listings-cta');
+
+    (function () {
+      var section = document.getElementById('dig-listings-pin');
+      if (!section) return;
+      var track = section.querySelector('.dig-listings-grid');
+      var cards = track ? Array.prototype.slice.call(track.querySelectorAll('.dig-listing-card')) : [];
+      var nextBtn = section.querySelector('[data-lst-nav="next"]');
+      if (!track || !cards.length || !nextBtn) return;
+      var count = cards.length;
+      var idx = 0;
+      function sync(i) {
+        idx = i;
+        nextBtn.innerHTML = (i === count - 1) ? '&#8634; Start over' : 'Next &#8594;';
+      }
+      function go(i) {
+        var t = Math.max(0, Math.min(count - 1, i));
+        track.scrollTo({ left: t * track.clientWidth, behavior: 'smooth' });
+      }
+      track.addEventListener('scroll', function () {
+        var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        i = Math.max(0, Math.min(count - 1, i));
+        if (i !== idx) sync(i);
+      }, { passive: true });
+      nextBtn.addEventListener('click', function () { go(idx === count - 1 ? 0 : idx + 1); });
+      if (count < 2) { nextBtn.style.display = 'none'; }
+      sync(0);
+    })();
+
+    (function () {
+      var band = document.getElementById('dig-closings-band');
+      if (!band) return;
+      var totalEl = document.getElementById('dig-closings-total');
+      var segs = band.querySelectorAll('.dig-closings-seg, .dig-closings-legend-seg');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var done = false;
+
+      function fill() {
+        if (done) return;
+        done = true;
+
+        segs.forEach(function (seg) {
+          if (reduce) seg.style.transition = 'none';
+          seg.style.width = seg.getAttribute('data-pct') + '%';
+        });
+
+        if (!totalEl) return;
+        var target = parseInt(totalEl.getAttribute('data-target'), 10) || 0;
+        if (reduce) { totalEl.textContent = String(target); return; }
+        var dur = 1400;
+        var start = 0;
+        function step(now) {
+          if (!start) start = now;
+          var p = Math.min((now - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          totalEl.textContent = String(Math.round(eased * target));
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      var meterEl = document.getElementById('dig-closings-meter');
+      var legendEl = document.getElementById('dig-closings-legend');
+      if (meterEl && legendEl) {
+        var meterSegs = meterEl.querySelectorAll('.dig-closings-seg');
+        var legendSegs = legendEl.querySelectorAll('.dig-closings-legend-seg');
+        meterSegs.forEach(function (seg, i) {
+          seg.addEventListener('mouseenter', function () {
+            if (legendSegs[i]) legendSegs[i].setAttribute('data-active', '');
+          });
+          seg.addEventListener('mouseleave', function () {
+            if (legendSegs[i]) legendSegs[i].removeAttribute('data-active');
+          });
+        });
+      }
+
+      if (!('IntersectionObserver' in window)) { fill(); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { fill(); io.disconnect(); }
+        });
+      }, { threshold: 0.25 });
+      io.observe(band);
+    })();
+
+    (function () {
+      var cards = document.querySelectorAll('.dig-listing-card');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      cards.forEach(function (card) {
+        var inner = card.querySelector('.dig-listing-card-inner');
+        if (!inner) return;
+        card.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          inner.style.backgroundColor = '#001631';
+          inner.style.borderColor = 'rgba(240, 192, 64, 0.45)';
+          inner.style.transform = reduce ? 'scale(1.025)' : 'perspective(1600px) rotateX(-5deg) scale(1.025)';
+        });
+        card.addEventListener('mouseleave', function () {
+          inner.style.backgroundColor = '#001c3f';
+          inner.style.borderColor = 'rgba(235, 242, 250, 0.14)';
+          inner.style.transform = '';
+        });
+      });
+    })();
+
+    (function () {
+      var h1 = document.querySelector('h1.dig-hero');
+      if (!h1) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var sequence = [
+        { type: 'text', text: 'Maximum Value' },
+        { type: 'html', html: '<br>' },
+        { type: 'text', text: 'Expert' },
+        { type: 'html', html: '<span class="dig-hero-break-sm"><br></span>' },
+        { type: 'text', text: ' Execution' }
+      ];
+
+      h1.innerHTML = '';
+      var wrapper = document.createElement('span');
+      h1.appendChild(wrapper);
+
+      var caret = document.createElement('span');
+      caret.style.cssText = 'display:inline-block;width:.5em;height:.82em;background:#f0c040;margin-left:.12em;vertical-align:baseline;animation:digCaret 1.1s steps(1) infinite;';
+      h1.appendChild(caret);
+
+      var seqIdx = 0, charIdx = 0;
+      function tick() {
+        if (seqIdx >= sequence.length) {
+          if (caret.parentNode) caret.parentNode.removeChild(caret);
+          return;
+        }
+        var item = sequence[seqIdx];
+        if (item.type === 'html') {
+          var tmp = document.createElement('span');
+          tmp.innerHTML = item.html;
+          while (tmp.firstChild) wrapper.appendChild(tmp.firstChild);
+          seqIdx++; charIdx = 0;
+          setTimeout(tick, 120);
+        } else {
+          if (charIdx >= item.text.length) {
+            seqIdx++; charIdx = 0;
+            setTimeout(tick, 80);
+          } else {
+            wrapper.appendChild(document.createTextNode(item.text[charIdx]));
+            charIdx++;
+            setTimeout(tick, 38 + Math.random() * 28);
+          }
+        }
+      }
+      setTimeout(tick, 350);
+    })();
+  </script>
+</Layout>

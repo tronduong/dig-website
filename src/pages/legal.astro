@@ -1,0 +1,305 @@
+---
+import { team } from '../data/team';
+import Layout from '../layouts/Layout.astro';
+import PageHeroSection from '../components/PageHeroSection.astro';
+import { seoForStaticPath } from '../lib/seo/meta';
+import { breadcrumbSchema, globalSchemaGraph, mergeSchemaGraph, webPageSchema } from '../lib/seo/schema';
+
+const effectiveDate = 'May 1, 2026';
+const companyName = 'Duong Investment Group';
+const brokerageName = 'Marcus & Millichap Real Estate Investment Services';
+const brokerageState = 'California';
+const ron = team.find((member) => member.name === 'Ron Duong');
+const dre = `Ron Duong, CA DRE #${(ron?.license ?? '').replace(/^CA\s*/, '')}`;
+const email = 'ron.duong@marcusmillichap.com';
+const address = '19800 MacArthur Blvd, Suite 150, Irvine, CA 92612';
+const legalSeo = seoForStaticPath('/legal');
+const legalJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({
+    name: legalSeo.title,
+    description: legalSeo.description,
+    path: '/legal',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Legal', path: '/legal' },
+  ]),
+);
+---
+
+<Layout
+  title={legalSeo.title}
+  description={legalSeo.description}
+  canonicalPath="/legal"
+  noindex={legalSeo.noindex}
+  jsonLd={legalJsonLd}
+>
+  <div class="legal-page page-legal bg-background pb-60 min-h-screen">
+    <PageHeroSection
+      sectionClass="legal-page-header mb-32"
+      variant="viewport"
+      innerClass="site-page-hero-inner--narrow legal-page-hero-inner"
+      contentClass="legal-page-hero-content"
+    >
+      <div class="legal-page-hero-kicker flex items-center gap-4 mb-8">
+        <div class="h-px w-16 bg-primary"></div>
+        <span class="text-primary text-[14px] font-black tracking-[0em] uppercase">Legal Disclosures</span>
+      </div>
+      <h1 class="legal-page-title text-6xl md:text-8xl font-black tracking-tight leading-[0.9]">
+        Privacy &amp; Terms
+      </h1>
+      <p class="legal-page-subtitle leading-relaxed text-muted-foreground max-w-2xl">
+        These documents govern your use of this website and describe how Duong Investment Group collects, uses, and protects your information.
+      </p>
+      <p class="legal-page-effective-date text-muted-foreground mt-6">Effective Date: {effectiveDate}</p>
+    </PageHeroSection>
+
+    <div class="legal-page-container container mx-auto px-6 max-w-4xl">
+      <div class="legal-page-body space-y-32">
+
+        <article class="legal-privacy-policy">
+          <div class="flex items-center gap-6 mb-14">
+            <span class="text-primary text-[14px] font-black uppercase tracking-[0em]">Part I</span>
+            <div class="h-px flex-1 bg-border/40"></div>
+          </div>
+          <h2 class="text-5xl font-black tracking-tight mb-16">Privacy Policy</h2>
+
+          <div class="legal-body-text space-y-16 text-muted-foreground leading-relaxed">
+
+            <section class="legal-section-overview">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Overview</h3>
+              <p>{companyName} ("we," "our," or "us") operates this website in connection with our commercial real estate brokerage services offered through {brokerageName}. We are committed to protecting the personal information of every visitor, prospective client, and business contact who interacts with this site. This Privacy Policy explains what information we collect, why we collect it, how we use it, how long we keep it, and what rights you have over it.</p>
+              <p class="mt-4">This policy applies to information collected through <strong>www.duonginvestmentgroup.com</strong> (the "Site") and any direct communications you initiate with us via email, phone, or web forms. It does not govern information collected by Marcus &amp; Millichap as a separate entity; please refer to their privacy disclosures for that coverage.</p>
+            </section>
+
+            <section class="legal-section-information-collected">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Information We Collect</h3>
+              <p>We collect information in two ways: information you provide voluntarily and information collected automatically when you visit the Site.</p>
+              <h4 class="text-lg font-black tracking-tight mt-8 mb-4 text-foreground">Information You Provide</h4>
+              <ul class="space-y-3 list-none pl-0">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Contact and inquiry data:</strong> name, email address, phone number, company name, and the content of any message you submit via the valuation request form, contact form, or email.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Property information:</strong> details about real property you own or are seeking to acquire, including address, asset type, price expectations, and financial parameters you choose to share.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Newsletter subscription:</strong> email address submitted to receive our Retail Wrap-Up newsletter.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Buyer registration data:</strong> investment criteria, acquisition parameters, and contact details provided in connection with property tour or offer requests.</span></li>
+              </ul>
+              <h4 class="text-lg font-black tracking-tight mt-8 mb-4 text-foreground">Information Collected Automatically</h4>
+              <ul class="space-y-3 list-none pl-0">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Log and device data:</strong> IP address, browser type and version, operating system, referring URL, pages visited, and time spent on pages.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Analytics data:</strong> aggregate and anonymized behavioral data collected via Google Analytics or similar third-party analytics services. We use this data to understand how visitors use the Site and to improve its content and performance.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Cookies and similar technologies:</strong> small data files placed on your device to recognize repeat visits, maintain session state, and support analytics. See the Cookies section below.</span></li>
+              </ul>
+            </section>
+
+            <section class="legal-section-use">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">How We Use Your Information</h3>
+              <p>We use the information we collect for the following purposes:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>To respond to valuation requests, property inquiries, and other direct communications.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>To match prospective buyers with current or off-market listings that align with their stated investment criteria.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>To deliver our Retail Wrap-Up newsletter and transactional updates to subscribers who have opted in.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>To analyze Site traffic and usage patterns for the purpose of improving content, functionality, and user experience.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>To comply with applicable legal obligations, including California real estate licensing requirements and DRE advertising regulations.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>To protect the integrity of the Site and prevent fraudulent or unauthorized activity.</span></li>
+              </ul>
+              <p class="mt-6">We do not use your personal information for automated decision-making or profiling that produces legal or similarly significant effects.</p>
+            </section>
+
+            <section class="legal-section-sharing">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">How We Share Your Information</h3>
+              <p>We do not sell, rent, or trade your personal information to third-party marketing companies. We may share your information in the following limited circumstances:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Marcus &amp; Millichap:</strong> As a team operating within the Marcus &amp; Millichap platform, certain transaction-related information may be shared with Marcus &amp; Millichap brokers, systems, and compliance personnel in the ordinary course of real estate brokerage.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Service providers:</strong> Third-party vendors who assist us in operating the Site, sending email communications, or processing forms (e.g., hosting providers, CRM platforms, email delivery services). These vendors are contractually prohibited from using your data for any purpose other than providing services to us.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Legal requirements:</strong> When disclosure is required by law, court order, or government authority, or to protect the rights, property, or safety of {companyName}, our clients, or the public.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Business transfers:</strong> In connection with a merger, acquisition, or sale of substantially all of our business assets, subject to standard confidentiality obligations.</span></li>
+              </ul>
+            </section>
+
+            <section class="legal-section-cookies">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Cookies</h3>
+              <p>This Site uses cookies and similar tracking technologies to function properly and to collect analytics data. Cookies we may set or permit include:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Essential cookies:</strong> required for basic Site functionality such as navigation and form submissions.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Analytics cookies:</strong> placed by Google Analytics or similar services to collect anonymized data about page views and user behavior. You can opt out of Google Analytics data collection by installing the <a href="https://tools.google.com/dlpage/gaoptout" class="text-primary underline underline-offset-4" target="_blank" rel="noopener noreferrer">Google Analytics Opt-out Browser Add-on</a>.</span></li>
+              </ul>
+              <p class="mt-6">Most browsers allow you to refuse or delete cookies through their settings. Disabling cookies may impair certain Site functionality but will not prevent you from viewing content.</p>
+            </section>
+
+            <section class="legal-section-retention">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Data Retention</h3>
+              <p>We retain personal information for as long as necessary to fulfill the purposes described in this policy and to comply with applicable legal obligations. In general:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Inquiry and contact data is retained for up to five (5) years from last contact, consistent with California real estate recordkeeping requirements.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Transaction-related records may be retained for up to seven (7) years as required by California Business and Professions Code and DRE regulations.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Newsletter subscriber data is retained until you unsubscribe or request deletion.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Anonymized analytics data may be retained indefinitely.</span></li>
+              </ul>
+            </section>
+
+            <section class="legal-section-security">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Security</h3>
+              <p>We implement commercially reasonable technical and organizational measures to protect your personal information against unauthorized access, disclosure, alteration, or destruction. These measures include encrypted transmission (TLS/HTTPS), access controls, and regular review of our data handling practices.</p>
+              <p class="mt-4">No method of transmission over the internet or electronic storage is completely secure. While we strive to protect your information, we cannot guarantee absolute security and disclaim liability for breaches that occur despite these measures.</p>
+            </section>
+
+            <section class="legal-section-california">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">California Privacy Rights (CCPA / CPRA)</h3>
+              <p>If you are a California resident, you have the following rights under the California Consumer Privacy Act (as amended by the California Privacy Rights Act):</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Right to Know:</strong> You may request a disclosure of the categories and specific pieces of personal information we have collected about you in the preceding 12 months.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Right to Delete:</strong> You may request deletion of personal information we hold about you, subject to certain exceptions (e.g., information necessary to complete a transaction or comply with a legal obligation).</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Right to Correct:</strong> You may request correction of inaccurate personal information we maintain.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Right to Opt Out of Sale/Sharing:</strong> We do not sell or share personal information as defined by CCPA. No opt-out mechanism is required, but we will honor any request to confirm this.</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span><strong>Right to Non-Discrimination:</strong> We will not discriminate against you for exercising any of these rights.</span></li>
+              </ul>
+              <p class="mt-6">To exercise any of these rights, contact us at <a href={`mailto:${email}`} class="text-primary underline underline-offset-4">{email}</a>. We will respond within 45 days of a verified request.</p>
+            </section>
+
+            <section class="legal-section-minors">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Children's Privacy</h3>
+              <p>This Site is not directed to individuals under the age of 18. We do not knowingly collect personal information from minors. If you believe we have inadvertently collected such information, please contact us immediately and we will promptly delete it.</p>
+            </section>
+
+            <section class="legal-section-privacy-changes">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Changes to This Privacy Policy</h3>
+              <p>We may update this Privacy Policy periodically to reflect changes in our practices, technology, or applicable law. The "Effective Date" at the top of this page will be updated accordingly. Continued use of the Site after a revised policy is posted constitutes acceptance of the updated terms.</p>
+            </section>
+
+          </div>
+        </article>
+
+        <article class="legal-terms-of-service">
+          <div class="flex items-center gap-6 mb-14">
+            <span class="text-primary text-[14px] font-black uppercase tracking-[0em]">Part II</span>
+            <div class="h-px flex-1 bg-border/40"></div>
+          </div>
+          <h2 class="text-5xl font-black tracking-tight mb-16">Terms of Service</h2>
+
+          <div class="legal-body-text space-y-16 text-muted-foreground leading-relaxed">
+
+            <section class="legal-section-acceptance">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Acceptance of Terms</h3>
+              <p>By accessing or using this Site, you agree to be bound by these Terms of Service ("Terms") and all applicable laws and regulations. If you do not agree with any part of these Terms, you must discontinue use of the Site immediately. These Terms constitute a legally binding agreement between you and {companyName}.</p>
+              <p class="mt-4">These Terms apply to all visitors, registered users, prospective clients, and any other individual or entity that accesses or uses the Site in any manner.</p>
+            </section>
+
+            <section class="legal-section-nature">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Nature of the Site and Services</h3>
+              <p>{companyName} is a commercial real estate investment sales team operating under {brokerageName}, licensed in {brokerageState} ({dre}). This Site serves as a marketing and informational resource for our brokerage services. Nothing on this Site constitutes:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>An offer to sell or a solicitation of an offer to buy any security, investment product, or real property;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Legal, tax, accounting, or financial advice;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>A guarantee of investment performance, property value, or future results;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>A broker-client or agency relationship, unless and until a formal written representation agreement is executed.</span></li>
+              </ul>
+              <p class="mt-6">All property listings are presented for informational purposes only and are subject to change, withdrawal, prior sale, or cancellation without notice. All financial figures including listed prices, cap rates, and projected returns are provided as estimates only and should be independently verified.</p>
+            </section>
+
+            <section class="legal-section-licensing">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Licensing and Regulatory Disclosure</h3>
+              <p>All brokerage activities conducted by {companyName} are performed under the supervision and license of {brokerageName}. Transactions in California require a valid California DRE broker or salesperson license. Our principal broker identification is available upon request and displayed in all transaction documents as required by California Business and Professions Code §10140.6.</p>
+              <p class="mt-4">Marcus &amp; Millichap is a registered broker-dealer and its agents are required to comply with all applicable FINRA, SEC, and state real estate commission regulations. Nothing on this Site is intended to circumvent those requirements.</p>
+              <p class="mt-4">Past transaction volume, closed deal statistics, and rankings referenced on this Site reflect historical performance as reported internally and/or through Marcus &amp; Millichap systems. Historical performance is not indicative of future results.</p>
+            </section>
+
+            <section class="legal-section-ip">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Intellectual Property</h3>
+              <p>All content on this Site, including but not limited to text, graphics, photographs, logos, property descriptions, market analyses, and the overall design and layout, is the proprietary property of {companyName} or its licensors and is protected by applicable United States and international copyright, trademark, and trade dress laws.</p>
+              <p class="mt-4">You are granted a limited, non-exclusive, non-transferable, revocable license to access and view the Site for personal, non-commercial informational purposes only. This license does not permit you to:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Copy, reproduce, republish, scrape, download, post, broadcast, transmit, or make available to the public any content from this Site without prior written consent;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Use any automated data extraction tools, bots, spiders, or scrapers to access or collect content from the Site;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Use DIG's name, logo, trademarks, or the Marcus &amp; Millichap brand in any manner without prior written authorization;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Frame or mirror any part of this Site on another website or application.</span></li>
+              </ul>
+            </section>
+
+            <section class="legal-section-accuracy">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Accuracy of Information</h3>
+              <p>We make reasonable efforts to ensure that information on this Site is accurate and current. However, real estate markets are dynamic and data can become outdated quickly. We make no representation or warranty, express or implied, as to the accuracy, completeness, timeliness, or fitness for a particular purpose of any content on the Site, including:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Listing prices, cap rates, GLA, land area, year built, or any other property data;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Demographic, market, or economic statistics;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Availability or status of any listed property.</span></li>
+              </ul>
+              <p class="mt-6">All prospective purchasers and investors are advised to conduct their own independent due diligence and to consult with qualified legal, financial, and real estate professionals prior to entering into any transaction.</p>
+            </section>
+
+            <section class="legal-section-disclaimer">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Disclaimer of Warranties</h3>
+              <p>THIS SITE AND ALL CONTENT AND SERVICES PROVIDED THROUGH IT ARE OFFERED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, {companyName.toUpperCase()} AND ITS AFFILIATES, AGENTS, LICENSORS, AND SERVICE PROVIDERS EXPRESSLY DISCLAIM ALL WARRANTIES, INCLUDING:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Implied warranties of merchantability, fitness for a particular purpose, and non-infringement;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Warranties that the Site will be uninterrupted, error-free, or free of viruses or other harmful components;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Warranties as to the accuracy or completeness of any content, data, or information on the Site.</span></li>
+              </ul>
+            </section>
+
+            <section class="legal-section-liability">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Limitation of Liability</h3>
+              <p>TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL {companyName.toUpperCase()}, ITS OFFICERS, DIRECTORS, EMPLOYEES, AGENTS, OR AFFILIATES BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES ARISING OUT OF OR RELATING TO YOUR USE OF, OR INABILITY TO USE, THIS SITE OR ITS CONTENT, INCLUDING BUT NOT LIMITED TO LOST PROFITS, LOST DATA, LOSS OF GOODWILL, OR INVESTMENT LOSSES, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.</p>
+              <p class="mt-4">In no event shall our aggregate liability to you for all claims arising out of or relating to these Terms or your use of the Site exceed one hundred U.S. dollars ($100.00).</p>
+              <p class="mt-4">Some jurisdictions do not allow the exclusion of certain warranties or limitation of liability for certain types of damages; in such jurisdictions, liability is limited to the maximum extent permitted by law.</p>
+            </section>
+
+            <section class="legal-section-indemnification">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Indemnification</h3>
+              <p>You agree to indemnify, defend, and hold harmless {companyName}, Marcus &amp; Millichap, and their respective officers, directors, employees, agents, successors, and assigns from and against any and all claims, liabilities, damages, losses, costs, and expenses (including reasonable attorneys' fees) arising out of or relating to: (a) your use of or access to the Site; (b) your violation of these Terms; (c) your violation of any applicable law or regulation; or (d) any content you submit or transmit through the Site.</p>
+            </section>
+
+            <section class="legal-section-third-party">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Third-Party Links and Services</h3>
+              <p>This Site may contain links to third-party websites, including Marcus &amp; Millichap property portals, mapping services, and external market data sources. These links are provided for your convenience only. We have no control over the content, privacy practices, or accuracy of third-party sites and disclaim all liability arising from your use of them. The inclusion of any link does not constitute an endorsement by {companyName}.</p>
+            </section>
+
+            <section class="legal-section-prohibited">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Prohibited Uses</h3>
+              <p>You agree not to use this Site to:</p>
+              <ul class="space-y-3 list-none pl-0 mt-4">
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Submit false, misleading, or fraudulent information through any form or inquiry;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Interfere with or disrupt the integrity or performance of the Site or its servers;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Attempt to gain unauthorized access to any portion of the Site or its related systems;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Use the Site in any manner that violates applicable federal, state, or local law, including the Fair Housing Act, the Equal Credit Opportunity Act, or California civil rights statutes;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Harvest or otherwise collect personal information about other users without their consent;</span></li>
+                <li class="flex items-start gap-3"><span class="text-primary mt-1 shrink-0" aria-hidden="true">•</span><span>Transmit unsolicited commercial communications (spam) through any Site functionality.</span></li>
+              </ul>
+            </section>
+
+            <section class="legal-section-governing-law">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Governing Law and Dispute Resolution</h3>
+              <p>These Terms are governed by the laws of the State of California, without regard to its conflict of law provisions. Any dispute arising out of or relating to these Terms or your use of the Site shall be resolved exclusively in the state or federal courts located in Orange County, California, and you irrevocably consent to the personal jurisdiction of such courts.</p>
+              <p class="mt-4">You agree that any claim or cause of action arising out of these Terms or use of the Site must be filed within one (1) year after such claim arises, or be forever barred, notwithstanding any statute of limitations to the contrary.</p>
+            </section>
+
+            <section class="legal-section-severability">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Severability and Entire Agreement</h3>
+              <p>If any provision of these Terms is found to be invalid or unenforceable by a court of competent jurisdiction, that provision shall be severed and the remaining provisions shall continue in full force and effect. These Terms, together with our Privacy Policy, constitute the entire agreement between you and {companyName} with respect to your use of the Site and supersede all prior agreements and understandings, whether written or oral.</p>
+            </section>
+
+            <section class="legal-section-terms-changes">
+              <h3 class="text-2xl font-black tracking-tight mb-6 text-foreground">Changes to These Terms</h3>
+              <p>We reserve the right to modify these Terms at any time. Changes become effective upon posting to the Site. The "Effective Date" at the top of this page will reflect the date of the most recent revision. Your continued use of the Site following the posting of revised Terms constitutes your acceptance of the changes.</p>
+            </section>
+
+          </div>
+        </article>
+
+        <section class="legal-contact-section border-t border-border pt-20">
+          <h2 class="text-3xl font-black tracking-tight mb-8">Contact Us</h2>
+          <p class="text-muted-foreground leading-relaxed max-w-2xl mb-8">
+            For privacy requests, legal notices, or questions about these documents, contact us directly:
+          </p>
+          <address class="not-space-y-2 text-muted-foreground">
+            <p class="font-black text-foreground">{companyName}</p>
+            <p>c/o {brokerageName}</p>
+            <p>{address}</p>
+            <p><a href={`mailto:${email}`} class="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors">{email}</a></p>
+            <p class="text-sm mt-4 text-muted-foreground">{dre}</p>
+          </address>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</Layout>

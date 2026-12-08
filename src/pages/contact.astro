@@ -1,0 +1,960 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageFAQSection from '../components/PageFAQSection.astro';
+import { contactPageFaqs, previewFaqs } from '../data/pageTopicFaqs';
+import { seoForStaticPath } from '../lib/seo/meta';
+import { breadcrumbSchema, globalSchemaGraph, mergeSchemaGraph, webPageSchema } from '../lib/seo/schema';
+
+const contactSeo = seoForStaticPath('/contact');
+const contactJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({ name: contactSeo.title, description: contactSeo.description, path: '/contact' }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Contact', path: '/contact' },
+  ]),
+);
+---
+
+<Layout
+  title={contactSeo.title}
+  description={contactSeo.description}
+  canonicalPath="/contact"
+  jsonLd={contactJsonLd}
+>
+  <div class="contact-page-root contact-v2">
+    <section class="contact-page-hero-section cv2-hero">
+      <div class="cv2-wrap">
+        <span class="cv2-eyebrow">Investment sales</span>
+        <h1
+          class="dig-hero cv2-h1 dig-section-typewriter"
+          data-typewriter-text="Let&rsquo;s Connect"
+        >Let&rsquo;s Connect</h1>
+        <p class="cv2-lede">
+          Reach us directly, or tell us what you&rsquo;re working on and we&rsquo;ll take it from there.
+        </p>
+      </div>
+    </section>
+
+    <section class="cv2-facts">
+      <div class="cv2-wrap">
+        <div class="cv2-facts-grid">
+          <div class="cv2-facts-left">
+            <div class="cv2-facts-rows">
+              <div class="cv2-facts-row">
+                <span class="cv2-label">Call</span>
+                <span class="cv2-v"><a href="tel:+19493505431">(949) 350-5431</a></span>
+              </div>
+              <div class="cv2-facts-row">
+                <span class="cv2-label">Email</span>
+                <span class="cv2-v"><a href="mailto:ron.duong@marcusmillichap.com">ron.duong@marcusmillichap.com</a></span>
+              </div>
+              <div class="cv2-facts-row">
+                <span class="cv2-label">Office</span>
+                <span class="cv2-v cv2-addr">
+                  19800 MacArthur Blvd, Suite 150<br />
+                  Irvine, CA 92612
+                </span>
+              </div>
+            </div>
+
+            <div class="cv2-links">
+              <button class="cv2-btn-sec" type="button" id="cv2-signup-toggle" aria-expanded="false" aria-controls="cv2-signup">Join Our Mailing List</button>
+              <a
+                class="cv2-icon-link"
+                href="https://www.linkedin.com/in/ron-duong-37b6486"
+                target="_blank"
+                rel="noopener"
+                aria-label="Ron Duong on LinkedIn"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .78 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .78 23.2 0 22.22 0z"/>
+                </svg>
+              </a>
+            </div>
+
+            <form class="cv2-signup" id="cv2-signup" onsubmit="return false" hidden>
+              <div class="cv2-signup-row">
+                <label class="cv2-signup-label" for="cv2-signup-email">Email address</label>
+                <input id="cv2-signup-email" name="email" type="email" required autocomplete="email" placeholder="Email address" maxlength="200" />
+                <button class="cv2-btn-pri" type="submit" disabled>Subscribe</button>
+              </div>
+              <p class="cv2-signup-msg" id="cv2-signup-msg" aria-live="polite" hidden></p>
+            </form>
+          </div>
+
+          <div class="cv2-photo">
+            <img
+              src="/images/contact-office.webp"
+              alt="The 19800 MacArthur Boulevard office building in Irvine at golden hour"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cv2-router">
+      <div class="cv2-wrap">
+        <h2
+          class="dig-hero cv2-h2 dig-section-typewriter"
+          data-typewriter-text="Send Us a Note"
+        >Send Us a Note</h2>
+
+        <form class="cv2-panel" id="cv2-panel" onsubmit="return false">
+          <div class="cv2-fieldrow">
+            <label for="f-name">What&rsquo;s your name?</label>
+            <input id="f-name" name="name" type="text" required maxlength="200" autocomplete="name" />
+          </div>
+
+          <div class="cv2-fieldrow">
+            <label for="f-email">What&rsquo;s your email?</label>
+            <input id="f-email" name="email" type="email" required maxlength="200" autocomplete="email" />
+          </div>
+
+          <div class="cv2-fieldrow">
+            <label for="f-phone">Phone number</label>
+            <input id="f-phone" name="phone" type="tel" maxlength="200" autocomplete="tel" />
+          </div>
+
+          <div class="cv2-fieldrow">
+            <label for="f-topic">What&rsquo;s this about?</label>
+            <div class="cv2-selectwrap">
+              <select id="f-topic" name="topic" class="cv2-select">
+                <option value="">Select one&hellip;</option>
+                <option value="valuation">Value my property</option>
+                <option value="buysell">Buying or selling</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="cv2-fieldrow cv2-full">
+            <label id="f-asset-label">Property type <span class="cv2-opt">(optional)</span></label>
+            <div class="cv2-ms" data-open="false">
+              <div class="cv2-selectwrap">
+                <button type="button" class="cv2-select cv2-ms-trigger" id="f-asset-trigger" aria-haspopup="true" aria-expanded="false" aria-labelledby="f-asset-label">
+                  <span class="cv2-ms-value" data-empty="true">Select&hellip;</span>
+                </button>
+              </div>
+              <div class="cv2-ms-panel" role="group" aria-labelledby="f-asset-label" hidden>
+                <label class="cv2-chk cv2-ms-opt"><input type="checkbox" name="propertyTypes" value="Multi-tenant retail" /> Multi-tenant retail</label>
+                <label class="cv2-chk cv2-ms-opt"><input type="checkbox" name="propertyTypes" value="Single-tenant" /> Single-tenant</label>
+                <label class="cv2-chk cv2-ms-opt"><input type="checkbox" name="propertyTypes" value="Industrial" /> Industrial</label>
+                <label class="cv2-chk cv2-ms-opt"><input type="checkbox" name="propertyTypes" value="Land" /> Land</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="cv2-fieldrow cv2-full">
+            <label for="f-msg" id="f-msg-label">How can we help?</label>
+            <textarea id="f-msg" name="message" required maxlength="5000"></textarea>
+          </div>
+
+          <div class="cv2-send-row cv2-full">
+            <button class="cv2-btn-pri" type="submit" id="cv2-send" disabled>Send</button>
+            <span class="cv2-sent" id="cv2-ok" role="status" hidden>Received</span>
+            <span class="cv2-err" id="cv2-err" role="alert" hidden></span>
+            <noscript><span class="cv2-err">Sending needs JavaScript. Please email Ron directly at ron.duong@marcusmillichap.com.</span></noscript>
+          </div>
+
+          <p class="cv2-formnote cv2-full"><i aria-hidden="true"></i>We respond within 24 hours. Every inquiry reaches a senior advisor, not an inbox.</p>
+        </form>
+      </div>
+    </section>
+
+    <PageFAQSection
+      title="Frequently Asked Questions"
+      items={previewFaqs(contactPageFaqs)}
+    />
+  </div>
+</Layout>
+
+<style is:global>
+  .contact-v2 {
+    --cv2-navy: #002855;
+    --cv2-navy-mid: #001c3f;
+    --cv2-navy-deep: #001631;
+    --cv2-gold: #f0c040;
+    --cv2-cream: #ebf2fa;
+  }
+
+  .contact-v2 .cv2-wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .contact-v2 .cv2-hero {
+    background: var(--cv2-navy);
+    padding: 38px 0;
+  }
+
+  .contact-v2 .cv2-eyebrow {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: rgba(235, 242, 250, 0.65);
+  }
+
+  .contact-v2 .cv2-h1 {
+    margin: 16px 0 0;
+    font-weight: 900;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    min-height: 1em;
+  }
+
+  .contact-v2 .cv2-lede {
+    margin: 16px 0 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: rgba(235, 242, 250, 0.7);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1040px) {
+    .contact-v2 .cv2-lede {
+      white-space: normal;
+      max-width: 600px;
+    }
+  }
+
+  .contact-v2 .cv2-facts {
+    background: var(--cv2-navy-mid);
+  }
+
+  .contact-v2 .cv2-facts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 300px;
+  }
+
+  .contact-v2 .cv2-facts-left {
+    padding: 32px 40px 32px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .contact-v2 .cv2-facts-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .contact-v2 .cv2-facts-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .contact-v2 .cv2-v > a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+
+  .contact-v2 .cv2-v {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--cv2-cream);
+  }
+
+  .contact-v2 .cv2-v.cv2-addr {
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .contact-v2 .cv2-v a {
+    color: var(--cv2-cream);
+    text-decoration: none;
+    transition: color 0.14s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .contact-v2 .cv2-v a:hover {
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-photo {
+    position: relative;
+    overflow: hidden;
+    background: var(--cv2-navy-deep);
+  }
+
+  .contact-v2 .cv2-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .contact-v2 .cv2-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0, 28, 63, 0.55) 0%, rgba(0, 28, 63, 0) 42%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-v2 .cv2-photo img {
+      transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .contact-v2 .cv2-photo:hover img {
+      transform: scale(1.05);
+    }
+  }
+
+  .contact-v2 .cv2-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .contact-v2 .cv2-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--cv2-cream);
+    transition: color 0.2s;
+  }
+
+  .contact-v2 .cv2-icon-link:hover {
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-btn-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    border: 1px solid rgba(235, 242, 250, 0.25);
+    border-radius: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    background: none;
+    color: var(--cv2-cream);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .contact-v2 .cv2-btn-sec:hover {
+    border-color: var(--cv2-gold);
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-btn-pri {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 26px;
+    background: var(--cv2-gold);
+    color: var(--cv2-navy);
+    border: 1px solid var(--cv2-gold);
+    border-radius: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .contact-v2 .cv2-btn-pri:hover {
+    background: transparent;
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-router {
+    background: var(--cv2-navy-deep);
+    padding: 40px 0 52px;
+  }
+
+  .contact-v2 .cv2-h2 {
+    margin: 0;
+    font-weight: 900;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    min-height: 1.1em;
+  }
+
+  .contact-v2 .cv2-cards {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .contact-v2 .cv2-card {
+    position: relative;
+    display: block;
+    text-align: left;
+    text-decoration: none;
+    padding: 26px 22px;
+    background: var(--cv2-navy-mid);
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    border-top: 3px solid var(--cv2-gold);
+    border-radius: 0;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--cv2-cream);
+    transition: transform 0.16s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.22s, background 0.22s;
+  }
+
+  .contact-v2 .cv2-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(240, 192, 64, 0.55);
+  }
+
+  .contact-v2 .cv2-t {
+    display: block;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: color 0.22s;
+  }
+
+  .contact-v2 .cv2-card[aria-pressed='true'] {
+    border-color: var(--cv2-gold);
+    background: #00224c;
+    transform: translateY(-4px);
+  }
+
+  .contact-v2 .cv2-card[aria-pressed='true'] .cv2-t {
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-out {
+    scroll-margin-top: 100px;
+  }
+
+  .contact-v2 .cv2-panel {
+    margin: 22px auto 0;
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    align-items: start;
+  }
+
+  .contact-v2 .cv2-panel > .cv2-full {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 620px) {
+    .contact-v2 .cv2-panel {
+      gap: 14px 12px;
+    }
+  }
+
+  .contact-v2 .cv2-fieldrow {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .contact-v2 .cv2-fieldrow label {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--cv2-cream);
+  }
+
+  .contact-v2 .cv2-fieldrow label .cv2-opt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: rgba(235, 242, 250, 0.65);
+    margin-left: 3px;
+    vertical-align: middle;
+  }
+
+  .contact-v2 .cv2-fieldrow input:not([type='checkbox']),
+  .contact-v2 .cv2-fieldrow textarea {
+    width: 100%;
+    padding: 9px 15px;
+    background: rgba(235, 242, 250, 0.06);
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    border-radius: 0;
+    color: var(--cv2-cream);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.14s;
+  }
+
+  .contact-v2 .cv2-fieldrow textarea {
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 68px;
+  }
+
+  .contact-v2 .cv2-fieldrow input:not([type='checkbox']):focus,
+  .contact-v2 .cv2-fieldrow textarea:focus {
+    border-color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-selectwrap {
+    position: relative;
+  }
+
+  .contact-v2 .cv2-select {
+    width: 100%;
+    padding: 9px 44px 9px 15px;
+    background: rgba(235, 242, 250, 0.06);
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    border-radius: 0;
+    color: var(--cv2-cream);
+    font-family: inherit;
+    font-size: 17px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    transition: border-color 0.14s;
+  }
+
+  .contact-v2 .cv2-select:focus {
+    border-color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-select option {
+    background: var(--cv2-navy-deep);
+    color: var(--cv2-cream);
+  }
+
+  .contact-v2 .cv2-selectwrap::after {
+    content: '';
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-right: 1.5px solid rgba(235, 242, 250, 0.55);
+    border-bottom: 1.5px solid rgba(235, 242, 250, 0.55);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .contact-v2 .cv2-assets {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .contact-v2 .cv2-assets .cv2-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .contact-v2 .cv2-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    min-height: 44px;
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    cursor: pointer;
+    font-size: 14px;
+    color: rgba(235, 242, 250, 0.85);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .contact-v2 .cv2-chk:hover {
+    border-color: rgba(240, 192, 64, 0.5);
+  }
+
+  .contact-v2 .cv2-chk input {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(235, 242, 250, 0.4);
+    border-radius: 0;
+    margin: 0;
+    flex: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .contact-v2 .cv2-chk input:checked {
+    background: var(--cv2-gold);
+    border-color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-chk:has(input:checked) {
+    border-color: var(--cv2-gold);
+    background: #00224c;
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-ms { position: relative; }
+  .contact-v2 .cv2-ms-trigger { display: flex; align-items: center; text-align: left; }
+  .contact-v2 .cv2-ms-value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .contact-v2 .cv2-ms-value[data-empty='true'] { color: rgba(235, 242, 250, 0.5); }
+  .contact-v2 .cv2-ms[data-open='true'] .cv2-ms-trigger { border-color: var(--cv2-gold); }
+  .contact-v2 .cv2-ms[data-open='true'] .cv2-selectwrap::after {
+    transform: translateY(-30%) rotate(-135deg);
+  }
+  .contact-v2 .cv2-ms-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    background: var(--cv2-navy);
+    border: 1px solid rgba(235, 242, 250, 0.18);
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .contact-v2 .cv2-ms-panel[hidden] { display: none; }
+  .contact-v2 .cv2-ms-opt {
+    border: none;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+  .contact-v2 .cv2-ms-opt:hover { background: rgba(235, 242, 250, 0.06); }
+
+  .contact-v2 .cv2-formnote {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(235, 242, 250, 0.6);
+    margin: 0;
+  }
+
+  .contact-v2 .cv2-formnote i {
+    width: 6px;
+    height: 6px;
+    background: var(--cv2-gold);
+    display: block;
+    flex: none;
+  }
+
+  .contact-v2 .cv2-sent {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-send-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+
+  .contact-v2 .cv2-btn-pri:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .contact-v2 .cv2-err {
+    flex: 1 1 280px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #ffb4a8;
+  }
+
+  .contact-v2 .cv2-signup[hidden] {
+    display: none;
+  }
+
+  .contact-v2 .cv2-signup-row {
+    display: flex;
+    gap: 0;
+    max-width: 420px;
+  }
+
+  .contact-v2 .cv2-signup-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .contact-v2 .cv2-signup input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 15px;
+    background: rgba(235, 242, 250, 0.06);
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    border-right: none;
+    border-radius: 0;
+    color: var(--cv2-cream);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .contact-v2 .cv2-signup input:focus {
+    border-color: var(--cv2-gold);
+  }
+
+  .contact-v2 .cv2-signup-msg {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--cv2-cream);
+  }
+
+  .contact-v2 .cv2-signup-msg[data-state='error'] {
+    color: #ffb4a8;
+  }
+
+
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-v2 .cv2-reveal {
+      animation: cv2-rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+
+    @keyframes cv2-rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+
+  @media (max-width: 900px) {
+    .contact-v2 .cv2-wrap {
+      padding: 0 24px;
+    }
+
+    .contact-v2 .cv2-facts-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-v2 .cv2-facts-left {
+      padding: 20px 0 16px;
+      gap: 16px;
+    }
+
+    .contact-v2 .cv2-facts-rows {
+      gap: 14px;
+    }
+
+    .contact-v2 .cv2-photo {
+      min-height: 170px;
+      margin: 0 -24px;
+    }
+
+    .contact-v2 .cv2-photo img {
+      object-position: center 88%;
+    }
+
+    .contact-v2 .cv2-photo::after {
+      background: linear-gradient(180deg, rgba(0, 28, 63, 0.5) 0%, rgba(0, 28, 63, 0) 45%);
+    }
+
+    .contact-v2 .cv2-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-v2 .cv2-card:hover {
+      transform: none;
+    }
+
+    .contact-v2 .cv2-card[aria-pressed='true'] {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .contact-v2 .cv2-h2 { font-size: 30px !important; }
+
+    .contact-v2 .cv2-v { font-size: 18px !important; }
+    .contact-v2 .cv2-t { font-size: 18px !important; }
+
+    .contact-v2 .cv2-lede { font-size: 16px !important; }
+    .contact-v2 .cv2-v.cv2-addr { font-size: 16px !important; }
+    .contact-v2 .cv2-select { font-size: 16px !important; }
+
+    .contact-v2 .cv2-hero { padding-top: 28px !important; padding-bottom: 24px !important; }
+    .contact-v2 .cv2-facts { padding-top: 24px !important; padding-bottom: 24px !important; }
+    .contact-v2 .cv2-router { padding-top: 28px !important; padding-bottom: 32px !important; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var sel = document.getElementById('f-topic');
+    var msgLabel = document.getElementById('f-msg-label');
+    var send = document.getElementById('cv2-send');
+    if (!send) return;
+
+    var MSG = {
+      valuation: 'Tell us about the asset.',
+      buysell: 'Tell us about your property.',
+      other: 'What can we help with?'
+    };
+    var DEFAULT_MSG = 'How can we help?';
+
+    function syncMsg() {
+      if (!msgLabel) return;
+      var k = sel ? sel.value : '';
+      msgLabel.textContent = MSG[k] || DEFAULT_MSG;
+    }
+
+    if (sel) sel.addEventListener('change', syncMsg);
+
+
+    var intent = new URLSearchParams(window.location.search).get('intent');
+    if (sel && intent && MSG.hasOwnProperty(intent)) {
+      sel.value = intent;
+      syncMsg();
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelector('.cv2-router').scrollIntoView({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    }
+  })();
+
+  (function () {
+    var ms = document.querySelector('.cv2-ms');
+    if (!ms) return;
+    var trigger = ms.querySelector('.cv2-ms-trigger');
+    var panel = ms.querySelector('.cv2-ms-panel');
+    var valueEl = ms.querySelector('.cv2-ms-value');
+    var boxes = Array.prototype.slice.call(panel.querySelectorAll('input[type="checkbox"]'));
+    var placeholder = valueEl.textContent;
+
+    function isOpen() { return ms.getAttribute('data-open') === 'true'; }
+    function open() { ms.setAttribute('data-open', 'true'); trigger.setAttribute('aria-expanded', 'true'); panel.hidden = false; }
+    function close() { ms.setAttribute('data-open', 'false'); trigger.setAttribute('aria-expanded', 'false'); panel.hidden = true; }
+
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (isOpen()) close(); else open();
+    });
+
+    function syncValue() {
+      var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+      if (picked.length) {
+        valueEl.textContent = picked.join(', ');
+        valueEl.removeAttribute('data-empty');
+      } else {
+        valueEl.textContent = placeholder;
+        valueEl.setAttribute('data-empty', 'true');
+      }
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', syncValue); });
+
+    document.addEventListener('click', function (e) { if (isOpen() && !ms.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) { close(); trigger.focus(); } });
+  })();
+</script>
+
+<script is:inline>
+  (function () {
+    var headings = document.querySelectorAll('.contact-v2 .dig-section-typewriter');
+    if (!headings.length) return;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var typed = new WeakSet();
+    var wrappers = new WeakMap();
+
+    headings.forEach(function (h) {
+      h.innerHTML = '';
+      var wrapper = document.createElement('span');
+      h.appendChild(wrapper);
+      wrappers.set(h, wrapper);
+    });
+
+    function typeOne(h) {
+      if (typed.has(h)) return;
+      typed.add(h);
+      var text = h.getAttribute('data-typewriter-text') || '';
+      var wrapper = wrappers.get(h);
+
+      if (reduced) { wrapper.textContent = text; return; }
+
+      var i = 0;
+      function tick() {
+        if (i >= text.length) return;
+        wrapper.appendChild(document.createTextNode(text[i]));
+        i++;
+        setTimeout(tick, 28 + Math.random() * 25);
+      }
+      setTimeout(tick, 80);
+    }
+
+    function checkOnView() {
+      var vh = window.innerHeight;
+      headings.forEach(function (h) {
+        if (typed.has(h)) return;
+        var r = h.getBoundingClientRect();
+        if (r.top < vh * 0.85 && r.bottom > 0) typeOne(h);
+      });
+    }
+    checkOnView();
+    window.addEventListener('scroll', checkOnView, { passive: true });
+    window.addEventListener('resize', checkOnView);
+  })();
+</script>
+
+<script>
+  import { wireContactPage } from '../lib/forms/contactWiring';
+
+  const contactForm = document.getElementById('cv2-panel');
+  const signupForm = document.getElementById('cv2-signup');
+  const signupToggle = document.getElementById('cv2-signup-toggle');
+  if (contactForm instanceof HTMLFormElement) {
+    wireContactPage({
+      form: contactForm,
+      received: document.getElementById('cv2-ok'),
+      problem: document.getElementById('cv2-err'),
+      topic: document.getElementById('f-topic'),
+      propertyTypeBoxes: contactForm.querySelectorAll('input[name="propertyTypes"]'),
+      signup:
+        signupToggle && signupForm instanceof HTMLFormElement
+          ? { toggle: signupToggle, form: signupForm, message: document.getElementById('cv2-signup-msg') }
+          : null,
+    });
+  }
+</script>

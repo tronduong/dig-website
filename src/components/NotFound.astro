@@ -1,0 +1,89 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { pageTitle } from '../lib/seo/meta';
+---
+
+<Layout
+  title={pageTitle('Page not found')}
+  description="That address is not a page on this site."
+  canonicalPath="/"
+  noindex
+>
+  <div class="not-found">
+    <section class="hero">
+      <p class="eyebrow">Page not found</p>
+      <h1>We could not find that page</h1>
+      <p class="lede">The address may be old, or may have a typo. These pages may help.</p>
+      <div class="actions">
+        <a class="primary" href="/properties">View current listings</a>
+        <a class="quiet" href="/">Go to the home page</a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .not-found {
+    color: var(--foreground);
+  }
+  .hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3.5rem 1rem;
+  }
+  @media (min-width: 768px) {
+    .hero {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+  .eyebrow {
+    margin: 0;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  h1 {
+    margin: 0.6rem 0 0;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    color: var(--foreground);
+  }
+  .lede {
+    margin: 1rem 0 0;
+    max-width: 60ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--foreground) 75%, transparent);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: 2px solid var(--primary);
+  }
+  .actions .primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .actions .quiet {
+    color: var(--primary);
+  }
+</style>

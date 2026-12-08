@@ -1,0 +1,114 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import PropertyListingCard from '../../components/PropertyListingCard.astro';
+import { LISTINGS_CACHE_CONTROL, shownListings } from '../../lib/listings';
+import { propertyListingCardFromProperty } from '../../lib/propertyListingCardModel';
+import { displayListingTitle } from '../../lib/listingTitle';
+import { seoForStaticPath } from '../../lib/seo/meta';
+import {
+  breadcrumbSchema,
+  globalSchemaGraph,
+  itemListSchema,
+  mergeSchemaGraph,
+  webPageSchema,
+} from '../../lib/seo/schema';
+
+Astro.response.headers.set('Cache-Control', LISTINGS_CACHE_CONTROL);
+const availableListings = shownListings();
+const hasListings = availableListings.length > 0;
+
+const listingsSeo = seoForStaticPath('/properties');
+const listingsJsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({
+    name: listingsSeo.title,
+    description: listingsSeo.description,
+    path: '/properties',
+  }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Listings', path: '/properties' },
+  ]),
+  itemListSchema({
+    name: 'Current retail and industrial listings',
+    description: listingsSeo.description,
+    path: '/properties',
+    items: availableListings.map((listing) => ({
+      name: displayListingTitle(listing.title),
+      url: `/properties/${listing.id}`,
+    })),
+  }),
+);
+
+---
+
+<Layout
+  title={listingsSeo.title}
+  description={listingsSeo.description}
+  canonicalPath="/properties"
+  jsonLd={listingsJsonLd}
+>
+  <div class="properties-index-page page-properties min-h-screen bg-background">
+    <div class="properties-index-header container mx-auto px-6 pt-12 pb-7">
+      <h1 class="properties-index-title text-2xl md:text-3xl font-black tracking-tight text-foreground">Available Properties</h1>
+    </div>
+
+    <div class="properties-index-results container mx-auto px-6 pt-3 pb-32">
+      {hasListings ? (
+        <>
+        <div class="properties-index-current-listings-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch [&>astro-island]:contents">
+          {availableListings.map((property, i) => (
+            <PropertyListingCard listing={propertyListingCardFromProperty(property)} eager={i < 3} priority={i === 0} />
+          ))}
+        </div>
+        <div class="properties-see-more-wrap" data-see-more-wrap hidden>
+          <button type="button" class="properties-see-more" data-see-more>See More</button>
+        </div>
+        </>
+      ) : (
+        <div class="properties-index-empty-state text-center py-24">
+          <p class="text-lg font-black uppercase tracking-widest text-muted-foreground">No active listings right now</p>
+          <p class="mt-4 text-muted-foreground max-w-xl mx-auto">New offerings are added regularly. For off-market inventory or acquisition criteria, contact the team.</p>
+        </div>
+      )}
+    </div>
+
+  </div>
+
+  <style>
+    .properties-see-more-wrap { display: none; }
+    @media (max-width: 767.98px) {
+      .properties-index-current-listings-grid :global(.is-more-hidden) { display: none; }
+      .properties-see-more-wrap:not([hidden]) { display: flex; justify-content: center; margin-top: 24px; }
+    }
+    .properties-see-more {
+      display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 28px;
+      border: 1.5px solid #f0c040; background: transparent; color: #f0c040; cursor: pointer;
+      font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+    }
+  </style>
+
+  <script>
+    const grid = document.querySelector<HTMLElement>('.properties-index-current-listings-grid');
+    const wrap = document.querySelector<HTMLElement>('[data-see-more-wrap]');
+    const button = document.querySelector<HTMLButtonElement>('[data-see-more]');
+    const STEP = 5;
+    if (grid && wrap && button) {
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>(".property-listing-card"));
+      const kept = Number((history.state as { seeMore?: number } | null)?.seeMore);
+      let shown = Number.isFinite(kept) && kept > STEP ? kept : STEP;
+      const apply = () => {
+        cards.forEach((card, i) => card.classList.toggle('is-more-hidden', i >= shown));
+        wrap.hidden = shown >= cards.length;
+      };
+      button.addEventListener('click', () => {
+        shown += STEP;
+        history.replaceState({ ...(history.state ?? {}), seeMore: shown }, '');
+        apply();
+      });
+      apply();
+    }
+  </script>
+</Layout>

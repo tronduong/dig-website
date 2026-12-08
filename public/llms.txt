@@ -1,0 +1,40 @@
+# Duong Investment Group
+
+> National retail and industrial investment sales brokerage. Senior-led execution with Marcus & Millichap platform reach. Irvine, CA — assignments nationwide.
+
+## Primary pages
+
+- Home: https://duonginvestmentgroup.com/
+- Services: https://duonginvestmentgroup.com/services
+- Listings (available and in escrow): https://duonginvestmentgroup.com/properties
+- Contact: https://duonginvestmentgroup.com/contact
+- Team: https://duonginvestmentgroup.com/team
+- About: https://duonginvestmentgroup.com/about
+- FAQ: https://duonginvestmentgroup.com/faq
+
+## Services (canonical URLs)
+
+- Multi-tenant investment sales: https://duonginvestmentgroup.com/services/retail-investment-sales
+- Single-tenant net lease: https://duonginvestmentgroup.com/services/stnl-sales
+- Industrial investment sales: https://duonginvestmentgroup.com/services/industrial-investment-sales
+- 1031 exchange buyer services: https://duonginvestmentgroup.com/services/1031-exchange-buyer-services
+
+## Listings
+
+- Each listing has its own page at https://duonginvestmentgroup.com/properties/<listing-id>, linked from the listings page and named in https://duonginvestmentgroup.com/sitemap-listings.xml
+
+## Credentials (public positioning)
+
+- $1.6B+ career transaction volume (Ron Duong / DIG)
+- Marcus & Millichap Orange County — National Retail Group
+- ICSC member; coverage in GlobeSt, CoStar, Bisnow
+
+## Contact
+
+- Phone: (949) 350-5431
+- Office: 19800 MacArthur Blvd, Suite 150, Irvine, CA 92612
+
+## Crawling
+
+- Sitemap: https://duonginvestmentgroup.com/sitemap-index.xml
+- Structured data: JSON-LD on all primary pages (Organization, WebSite, WebPage, Service, RealEstateListing, ItemList, FAQPage, BreadcrumbList)
