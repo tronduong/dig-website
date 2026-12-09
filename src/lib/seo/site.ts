@@ -1,4 +1,4 @@
-const PRODUCTION_SITE_URL = 'https://duonginvestmentgroup.com';
+const PRODUCTION_SITE_URL = 'https://digtm.com';
 const LOCAL_DEV_SITE_URL = 'http://localhost:3000';
 
 export const PRODUCTION_SITE_HOSTS = [

@@ -25,7 +25,7 @@ const pickEnv = (name) => process.env[name] || env[name] || dotenvEnv[name] || '
 const isAstroDev = process.argv.includes('dev');
 const siteUrl =
   pickEnv('PUBLIC_SITE_URL') ||
-  (isAstroDev ? 'http://localhost:3000' : 'https://duonginvestmentgroup.com');
+  (isAstroDev ? 'http://localhost:3000' : 'https://digtm.com');
 
 export default defineConfig({
   site: siteUrl,
