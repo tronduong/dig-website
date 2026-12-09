@@ -4,24 +4,24 @@
 
 ## Primary pages
 
-- Home: https://duonginvestmentgroup.com/
-- Services: https://duonginvestmentgroup.com/services
-- Listings (available and in escrow): https://duonginvestmentgroup.com/properties
-- Contact: https://duonginvestmentgroup.com/contact
-- Team: https://duonginvestmentgroup.com/team
-- About: https://duonginvestmentgroup.com/about
-- FAQ: https://duonginvestmentgroup.com/faq
+- Home: https://digtm.com/
+- Services: https://digtm.com/services
+- Listings (available and in escrow): https://digtm.com/properties
+- Contact: https://digtm.com/contact
+- Team: https://digtm.com/team
+- About: https://digtm.com/about
+- FAQ: https://digtm.com/faq
 
 ## Services (canonical URLs)
 
-- Multi-tenant investment sales: https://duonginvestmentgroup.com/services/retail-investment-sales
-- Single-tenant net lease: https://duonginvestmentgroup.com/services/stnl-sales
-- Industrial investment sales: https://duonginvestmentgroup.com/services/industrial-investment-sales
-- 1031 exchange buyer services: https://duonginvestmentgroup.com/services/1031-exchange-buyer-services
+- Multi-tenant investment sales: https://digtm.com/services/retail-investment-sales
+- Single-tenant net lease: https://digtm.com/services/stnl-sales
+- Industrial investment sales: https://digtm.com/services/industrial-investment-sales
+- 1031 exchange buyer services: https://digtm.com/services/1031-exchange-buyer-services
 
 ## Listings
 
-- Each listing has its own page at https://duonginvestmentgroup.com/properties/<listing-id>, linked from the listings page and named in https://duonginvestmentgroup.com/sitemap-listings.xml
+- Each listing has its own page at https://digtm.com/properties/<listing-id>, linked from the listings page and named in https://digtm.com/sitemap-listings.xml
 
 ## Credentials (public positioning)
 
@@ -36,5 +36,5 @@
 
 ## Crawling
 
-- Sitemap: https://duonginvestmentgroup.com/sitemap-index.xml
+- Sitemap: https://digtm.com/sitemap-index.xml
 - Structured data: JSON-LD on all primary pages (Organization, WebSite, WebPage, Service, RealEstateListing, ItemList, FAQPage, BreadcrumbList)
