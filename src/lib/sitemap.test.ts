@@ -136,7 +136,7 @@ describe('astro.config.mjs wires the sitemap', () => {
 
   it('robots.txt still points at the index, which names the rest', () => {
     expect(fs.readFileSync(path.join(ROOT, 'public/robots.txt'), 'utf8')).toContain(
-      'Sitemap: https://duonginvestmentgroup.com/sitemap-index.xml',
+      'Sitemap: https://digtm.com/sitemap-index.xml',
     );
   });
 });

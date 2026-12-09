@@ -8,7 +8,7 @@ Disallow: /alternate-home-page
 Disallow: /properties/*/detail
 Disallow: /api/
 
-Sitemap: https://duonginvestmentgroup.com/sitemap-index.xml
+Sitemap: https://digtm.com/sitemap-index.xml
 
 # AI crawlers — same allow rules; see /llms.txt for site summary
 User-agent: GPTBot

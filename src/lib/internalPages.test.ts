@@ -60,7 +60,7 @@ describe('robots.txt', () => {
   it('keeps its other rules', () => {
     expect(robots).toMatch(/^Disallow: \/api\/$/m);
     expect(robots).toMatch(/^Disallow: \/properties\/\*\/detail$/m);
-    expect(robots).toContain('Sitemap: https://duonginvestmentgroup.com/sitemap-index.xml');
+    expect(robots).toContain('Sitemap: https://digtm.com/sitemap-index.xml');
   });
 });
 
