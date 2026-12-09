@@ -58,7 +58,7 @@ export const STATIC_PAGE_SEO: Record<string, Omit<PageSeo, 'canonicalPath'> & { 
   },
   '/legal': {
     title: pageTitle('Privacy Policy & Terms of Service'),
-    description: 'Privacy policy, terms of use, and cookie disclosures for duonginvestmentgroup.com.',
+    description: 'Privacy policy, terms of use, and cookie disclosures for digtm.com.',
     canonicalPath: '/legal',
     noindex: true,
   },
