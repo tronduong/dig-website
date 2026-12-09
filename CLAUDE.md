@@ -36,7 +36,7 @@ Run `npm test` and `npm run build` before pushing a change.
 
 1. Write `src/data/listings/<id>.json` (copy an existing one; `<id>` is lowercase words joined by "-", such as
    `ca-gardena-shoeteria`). `status` is Available, In Escrow, Closed or Withdrawn; Closed and Withdrawn are not shown.
-2. Put its files in `public/listings/<id>/`:
+2. Upload its files to Vercel Blob, under `listings/<id>/`, before you add the listing file:
    - photos as `photos/01.jpg`, `02.jpg`, ... (JPEG, about 1,800 px wide and under 500 KB each), named in `"photos"`
      in the order they show;
    - the OM as `om/offering-memorandum-<first 12 characters of the PDF's sha256>.pdf`, named in
@@ -45,11 +45,12 @@ Run `npm test` and `npm run build` before pushing a change.
 
 ## Listing photos and OMs
 
-Every listing's photos and OM PDF are in `public/listings/` (about 100 MB), so the site needs no outside storage. That
-is fine for a few dozen listings, but git is not built for large files: as listings are added, move them to external
-file storage (for example Cloudflare R2, Amazon S3 or Vercel Blob). The code is ready for it: set
-`PUBLIC_FILES_BASE_URL` to the storage's public address, with the same `listings/<id>/...` paths, and the site loads
-them from there (`src/lib/filesUrl.ts`). Until then, leave that setting unset.
+Listing photos and OM PDFs are stored in Vercel Blob, not in this repo. The site loads them from
+`https://7kiydjgmy8s6uukz.public.blob.vercel-storage.com/listings/<id>/...` (`src/lib/filesUrl.ts`). To use a
+different files address, set `PUBLIC_FILES_BASE_URL` in Vercel; when it is unset or empty, the site uses the Blob
+address. `npm test` checks that every photo and OM named in a listing file opens in storage.
+
+The Blob upload key stays in Vercel and on the upload computer. Never put it in this repo.
 
 ## Settings
 
