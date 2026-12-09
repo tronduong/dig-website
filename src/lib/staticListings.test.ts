@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +8,8 @@ import { listingAs, shownFileCount } from './__fixtures__/listingFiles';
 
 const NORWALK = 'ca-norwalk-shoeteria-nnn-lease';
 const first = () => shownListings()[0].id;
+// The real fetch, saved before the tests below replace it with one that fails.
+const filesFetch = globalThis.fetch;
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 describe('listings read from the files in the repo', () => {
@@ -50,14 +52,30 @@ describe('listings read from the files in the repo', () => {
     });
   });
 
-  it('every listing file names photos and an OM that are in public/listings/<id>/', () => {
+  it('every listing file names photos and an OM that are in Blob storage', { timeout: 60_000 }, async () => {
     const dir = join(process.cwd(), 'src', 'data', 'listings');
+    const urls: string[] = [];
     for (const name of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
       const file = JSON.parse(readFileSync(join(dir, name), 'utf8'));
-      const at = (rest: string) => join(process.cwd(), 'public', 'listings', file.id, rest);
-      for (const photo of file.photos) expect(existsSync(at(`photos/${photo}`)), `${file.id} ${photo}`).toBe(true);
-      expect(existsSync(at(`om/${file.pdf.file}`)), `${file.id} OM`).toBe(true);
+      for (const photo of file.photos) urls.push(filesUrl('listings/' + file.id + '/photos/' + photo));
+      urls.push(filesUrl('listings/' + file.id + '/om/' + file.pdf.file));
     }
+    expect(urls.length).toBeGreaterThan(0);
+    const missing: string[] = [];
+    let next = 0;
+    const worker = async () => {
+      while (next < urls.length) {
+        const url = urls[next++];
+        try {
+          const response = await filesFetch(url, { method: 'HEAD', signal: AbortSignal.timeout(20_000) });
+          if (response.status !== 200) missing.push(url + ' (' + response.status + ')');
+        } catch (err) {
+          missing.push(url + ' (' + (err instanceof Error ? err.message : String(err)) + ')');
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 12 }, worker));
+    expect(missing, 'listing files not found in Blob storage').toEqual([]);
   });
 
   it('every listing has photos and an OM, each at its own R2 name under the files address', () => {
