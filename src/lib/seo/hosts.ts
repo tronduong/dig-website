@@ -1,5 +1,5 @@
 
-export const INDEXABLE_HOSTS = ['duonginvestmentgroup.com', 'www.duonginvestmentgroup.com'] as const;
+export const INDEXABLE_HOSTS = ['digtm.com', 'www.digtm.com'] as const;
 
 export const NOINDEX_HEADER = { key: 'X-Robots-Tag', value: 'noindex' } as const;
 

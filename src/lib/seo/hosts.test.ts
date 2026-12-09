@@ -10,8 +10,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const read = (...p: string[]) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 
 const HOSTS: [string, boolean][] = [
-  ['duonginvestmentgroup.com', true],
-  ['www.duonginvestmentgroup.com', true],
+  ['digtm.com', true],
+  ['www.digtm.com', true],
+  ['duonginvestmentgroup.com', false],
+  ['www.duonginvestmentgroup.com', false],
   ['dig-website-eta.vercel.app', false],
   ['dig-website-git-some-branch.vercel.app', false],
   ['duong-redesign.vercel.app', false],
@@ -27,19 +29,19 @@ const HOSTS: [string, boolean][] = [
 
 describe('the host list', () => {
   it('names DIG\'s own domain, with and without www, and nothing else', () => {
-    expect([...INDEXABLE_HOSTS]).toEqual(['duonginvestmentgroup.com', 'www.duonginvestmentgroup.com']);
+    expect([...INDEXABLE_HOSTS]).toEqual(['digtm.com', 'www.digtm.com']);
   });
 
-  it('pins duonginvestmentgroup.com as indexable (a misfire here would hide DIG from search)', () => {
-    expect(isIndexableHost('duonginvestmentgroup.com')).toBe(true);
-    expect(isIndexableHost('www.duonginvestmentgroup.com')).toBe(true);
+  it('pins digtm.com as indexable (a misfire here would hide DIG from search)', () => {
+    expect(isIndexableHost('digtm.com')).toBe(true);
+    expect(isIndexableHost('www.digtm.com')).toBe(true);
   });
 
   it('reads a host the way a browser or Vercel reports it', () => {
-    expect(normalizeHost('DuongInvestmentGroup.com')).toBe('duonginvestmentgroup.com');
-    expect(normalizeHost('duonginvestmentgroup.com:443')).toBe('duonginvestmentgroup.com');
-    expect(normalizeHost('duonginvestmentgroup.com.')).toBe('duonginvestmentgroup.com');
-    expect(isIndexableHost('DUONGINVESTMENTGROUP.COM')).toBe(true);
+    expect(normalizeHost('DigTM.com')).toBe('digtm.com');
+    expect(normalizeHost('digtm.com:443')).toBe('digtm.com');
+    expect(normalizeHost('digtm.com.')).toBe('digtm.com');
+    expect(isIndexableHost('DIGTM.COM')).toBe(true);
   });
 
   it.each(HOSTS)('%s -> indexable: %s', (host, expected) => {
@@ -96,8 +98,8 @@ describe('vercel.json: every host but DIG\'s answers X-Robots-Tag: noindex', () 
   });
 
   it('keeps the real host free of the header', () => {
-    expect(matchers.as_written.test('duonginvestmentgroup.com')).toBe(true);
-    expect(matchers.as_written.test('www.duonginvestmentgroup.com')).toBe(true);
+    expect(matchers.as_written.test('digtm.com')).toBe(true);
+    expect(matchers.as_written.test('www.digtm.com')).toBe(true);
   });
 });
 
@@ -116,8 +118,8 @@ describe('GA4 loads only on DIG\'s own domain', () => {
     return { loaded, win, appended };
   }
 
-  it('loads on duonginvestmentgroup.com and on www', () => {
-    for (const host of ['duonginvestmentgroup.com', 'www.duonginvestmentgroup.com']) {
+  it('loads on digtm.com and on www', () => {
+    for (const host of ['digtm.com', 'www.digtm.com']) {
       const { loaded, win, appended } = run(host);
       expect(loaded, host).toBe(true);
       expect(appended, host).toHaveLength(1);
@@ -142,7 +144,7 @@ describe('GA4 loads only on DIG\'s own domain', () => {
 
   it('loads nothing on DIG\'s domain when no measurement id is set', () => {
     for (const id of [undefined, '', '   ']) {
-      const { loaded, appended, win } = run('duonginvestmentgroup.com', id);
+      const { loaded, appended, win } = run('digtm.com', id);
       expect(loaded).toBe(false);
       expect(appended).toHaveLength(0);
       expect(win.gtag).toBeUndefined();

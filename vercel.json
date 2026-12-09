@@ -14,7 +14,7 @@
   "headers": [
     {
       "source": "/(.*)",
-      "missing": [{ "type": "host", "value": "^(www\\.)?duonginvestmentgroup\\.com$" }],
+      "missing": [{ "type": "host", "value": "^(www\\.)?digtm\\.com$" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],
