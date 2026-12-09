@@ -20,6 +20,12 @@
   ],
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "^dig-website-psi\\.vercel\\.app$" }],
+      "destination": "https://digtm.com/$1",
+      "permanent": true
+    },
+    {
       "source": "/properties/:id/detail",
       "destination": "/properties/:id",
       "permanent": true
