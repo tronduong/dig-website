@@ -38,8 +38,8 @@ export function organizationSchema(): JsonLd {
     knowsAbout: [
       'Retail investment sales',
       'Single-tenant net lease dispositions',
-      'Shopping center advisory',
-      '1031 exchange buyer representation',
+      'Multi-tenant investment sales',
+      '1031 exchange services',
       'Commercial real estate brokerage',
     ],
   });

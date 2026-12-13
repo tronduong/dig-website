@@ -47,7 +47,7 @@ export const STATIC_PAGE_SEO: Record<string, Omit<PageSeo, 'canonicalPath'> & { 
   '/services': {
     title: pageTitle('Our Services'),
     description:
-      'Investment sales services for retail owners: multi-tenant dispositions, single-tenant net lease sales, shopping center advisory, and 1031 exchange buyer representation.',
+      'Investment sales for owners: multi-tenant investment sales, single-tenant net lease sales, industrial investment sales, and 1031 exchange services.',
     canonicalPath: '/services',
   },
   '/faq': {

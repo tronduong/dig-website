@@ -40,7 +40,7 @@ const cardCount = [
 ].filter((list) => list && list.length > 0).length;
 
 const title = `${member.name} | Duong Investment Group`;
-const description = (member.bio[0] ?? '').replace(/\s+/g, ' ').slice(0, 155);
+const description = member.metaDescription ?? (member.bio[0] ?? '').replace(/\s+/g, ' ').slice(0, 155);
 
 const jsonLd = mergeSchemaGraph(
   globalSchemaGraph(),

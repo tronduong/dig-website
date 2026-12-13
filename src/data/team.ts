@@ -7,6 +7,8 @@ export interface TeamMember {
   photoWide?: string;
   photoSquare?: string;
   bio: string[];
+  /** Search description for the profile page. Used instead of the first bio paragraph when set. */
+  metaDescription?: string;
   phone?: string;
   phoneNote?: string;
   email?: string;
@@ -32,6 +34,8 @@ export const OFFICE_ADDRESS = ['19800 MacArthur Boulevard, Suite 150', 'Irvine, 
 export const team: TeamMember[] = [
   {
     name: "Ron Duong",
+    metaDescription:
+      "Ron Duong leads the Duong Investment Group at Marcus & Millichap in Irvine, CA, with over twenty years in retail and industrial investment sales.",
     role: "Senior Managing Director Investments\nSenior Director, National Retail Group",
     image: "/images/team/ron-duong.webp",
     photoWide: "/images/team/crops/ron-duong-4x3.webp",
@@ -71,6 +75,8 @@ export const team: TeamMember[] = [
   },
   {
     name: "Craig Elster",
+    metaDescription:
+      "Craig Elster partners with Ron on retail and industrial investment sales nationwide and co-leads the team's single-tenant net lease practice.",
     role: "Senior Director Investments",
     image: "/images/team/craig-elster.webp",
     photoWide: "/images/team/crops/craig-elster-4x3.webp",
@@ -108,6 +114,8 @@ export const team: TeamMember[] = [
   },
   {
     name: "David Moon",
+    metaDescription:
+      "David Moon is an Associate with the Duong Investment Group, working with Ron Duong on retail investment sales in Southern California.",
     role: "Associate",
     image: "/images/team/david-moon.webp",
     photoWide: "/images/team/crops/david-moon-4x3.webp",
@@ -124,6 +132,8 @@ export const team: TeamMember[] = [
   },
   {
     name: "Mie Takenaka",
+    metaDescription:
+      "Mie Takenaka leads transaction management and marketing for the Duong Investment Group, from listing launch through escrow closing.",
     role: "Transaction Coordinator",
     image: "/images/team/mie-takenaka.webp",
     photoWide: "/images/team/crops/mie-takenaka-4x3.webp",
