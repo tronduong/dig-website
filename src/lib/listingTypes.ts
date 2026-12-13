@@ -166,6 +166,7 @@ export interface Listing {
   highlights: string[];
   description: string;
   overview?: string;
+  seoTitle?: string;
   agentNames: string[];
   brokerOfRecord: string;
   image: string;

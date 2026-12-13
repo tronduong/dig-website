@@ -37,6 +37,7 @@ Run `npm test` and `npm run build` before pushing a change.
 1. Write `src/data/listings/<id>.json` (copy an existing one; `<id>` is lowercase words joined by "-", such as
    `ca-gardena-shoeteria`). `status` is Available, In Escrow, Closed or Withdrawn; Closed and Withdrawn are not shown.
    Optional `"overview"`: a short paragraph shown on the listing page above Investment Highlights; `"description"` is only search data.
+   Optional `"seoTitle"`: the full browser and Google title for the listing page, used as written; the visible heading stays the same.
 2. Upload its files to Vercel Blob, under `listings/<id>/`, before you add the listing file:
    - photos as `photos/01.jpg`, `02.jpg`, ... (JPEG, about 1,800 px wide and under 500 KB each), named in `"photos"`
      in the order they show;

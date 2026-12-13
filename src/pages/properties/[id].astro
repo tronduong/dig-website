@@ -52,7 +52,7 @@ const propertyJsonLd = mergeSchemaGraph(
 ---
 
 <Layout
-  title={pageTitle(listingTitleDisplay)}
+  title={property.seoTitle ?? pageTitle(listingTitleDisplay)}
   description={propertyDescription}
   canonicalPath={propertyPath}
   ogImage={property.image}
