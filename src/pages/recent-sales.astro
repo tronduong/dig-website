@@ -40,8 +40,9 @@ const jsonLd = mergeSchemaGraph(
             <div class="property-listing-card-body">
               <span class="property-listing-card-location">{sale.location}</span>
               <h2 class="property-listing-card-title recent-sales-name">{sale.name}</h2>
-              {sale.address !== sale.name && <p class="recent-sales-detail">{sale.address}</p>}
+              {sale.address && sale.address !== sale.name && <p class="recent-sales-detail">{sale.address}</p>}
               <p class="recent-sales-detail">{sale.type}</p>
+              <p class="recent-sales-detail">{sale.sentence}</p>
             </div>
           </li>
         ))}
