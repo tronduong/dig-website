@@ -34,3 +34,41 @@ describe('realEstateListingSchema -- Offer.price and availability', () => {
     expect(offer({ ...base, price: 1, status: 'Sold' }).availability).toBe('https://schema.org/SoldOut');
   });
 });
+
+describe('listingPostalAddress', () => {
+  it('splits a full address into street, city, state and ZIP', async () => {
+    const { listingPostalAddress } = await import('./schema');
+    expect(listingPostalAddress('901 E. Imperial Highway, La Habra, CA 90631', 'La Habra, CA')).toEqual({
+      '@type': 'PostalAddress',
+      streetAddress: '901 E. Imperial Highway',
+      addressLocality: 'La Habra',
+      addressRegion: 'CA',
+      postalCode: '90631',
+      addressCountry: 'US',
+    });
+  });
+
+  it('keeps a street that has its own comma-free number range', async () => {
+    const { listingPostalAddress } = await import('./schema');
+    expect(listingPostalAddress('13316-24 San Antonio Drive, Norwalk, CA 90650', 'Norwalk, CA').streetAddress).toBe('13316-24 San Antonio Drive');
+  });
+
+  it('leaves the address as it was when it cannot be split cleanly or the city disagrees', async () => {
+    const { listingPostalAddress } = await import('./schema');
+    expect(listingPostalAddress('Somewhere without a ZIP', 'Nowhere, CA')).toMatchObject({ streetAddress: 'Somewhere without a ZIP', addressLocality: 'Nowhere, CA' });
+    expect(listingPostalAddress('1 Main St, Irvine, CA 92612', 'Tustin, CA')).toMatchObject({ streetAddress: '1 Main St, Irvine, CA 92612', addressLocality: 'Tustin, CA' });
+  });
+});
+
+describe('realEstateListingSchema extra facts', () => {
+  it('adds listed date, floor size and property type only when the listing has them', () => {
+    const full = realEstateListingSchema({ ...base, price: 1, status: 'Available', listed: '2026-11-30', gla: 31348, type: 'Single-Tenant' }, '/properties/x', 'X') as Record<string, unknown>;
+    expect(full.datePosted).toBe('2026-11-30');
+    expect(full.floorSize).toEqual({ '@type': 'QuantitativeValue', value: 31348, unitCode: 'FTK' });
+    expect(full.additionalType).toBe('Single-Tenant');
+    const bare = realEstateListingSchema({ ...base, price: 1, status: 'Available', gla: null }, '/properties/x', 'X') as Record<string, unknown>;
+    expect('datePosted' in bare).toBe(false);
+    expect('floorSize' in bare).toBe(false);
+    expect('additionalType' in bare).toBe(false);
+  });
+});

@@ -119,10 +119,38 @@ export function serviceSchema(service: Service, path: string): JsonLd {
   });
 }
 
-export type ListingSchemaInput = Pick<Listing, 'description' | 'image' | 'address' | 'location'> & {
+export type ListingSchemaInput = Pick<Listing, 'description' | 'image' | 'address' | 'location'> &
+  Partial<Pick<Listing, 'listed' | 'gla' | 'type'>> & {
   price: Listing['price'] | string;
   status: Listing['status'] | 'Sold';
 };
+
+/**
+ * Splits "901 E. Imperial Highway, La Habra, CA 90631" into street, city, state and ZIP.
+ * Only splits when the text has exactly that shape and the city and state match the listing's
+ * location ("La Habra, CA"). Otherwise the address is left as it was.
+ */
+export function listingPostalAddress(address: string, location: string): Record<string, unknown> {
+  const unsplit = {
+    '@type': 'PostalAddress',
+    streetAddress: address,
+    addressLocality: location,
+    addressCountry: 'US',
+  };
+  const m = address.match(/^(.+?),\s*([^,]+?),\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/);
+  const loc = location.match(/^([^,]+?),\s*([A-Z]{2})$/);
+  if (!m || !loc) return unsplit;
+  const [, street, city, state, zip] = m;
+  if (city.trim() !== loc[1].trim() || state !== loc[2]) return unsplit;
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: street.trim(),
+    addressLocality: city.trim(),
+    addressRegion: state,
+    postalCode: zip,
+    addressCountry: 'US',
+  };
+}
 
 export function realEstateListingSchema(
   property: ListingSchemaInput,
@@ -144,12 +172,12 @@ export function realEstateListingSchema(
     description: property.description.slice(0, 500),
     url: canonicalUrl(path),
     image: absoluteUrl(property.image),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: property.address,
-      addressLocality: property.location,
-      addressCountry: 'US',
-    },
+    address: listingPostalAddress(property.address, property.location),
+    ...(property.listed ? { datePosted: property.listed } : {}),
+    ...(typeof property.gla === 'number'
+      ? { floorSize: { '@type': 'QuantitativeValue', value: property.gla, unitCode: 'FTK' } }
+      : {}),
+    ...(property.type ? { additionalType: property.type } : {}),
     offers: {
       '@type': 'Offer',
       ...price,
