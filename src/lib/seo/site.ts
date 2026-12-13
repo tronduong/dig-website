@@ -47,7 +47,6 @@ export function organizationForSite(siteUrl: string) {
       postalCode: '92612',
       addressCountry: 'US',
     },
-    sameAs: ['https://www.marcusmillichap.com'],
     areaServed: 'United States',
   } as const;
 }

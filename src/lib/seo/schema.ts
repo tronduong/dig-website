@@ -30,7 +30,6 @@ export function organizationSchema(): JsonLd {
       ...ORGANIZATION.address,
     },
     areaServed: ORGANIZATION.areaServed,
-    sameAs: ORGANIZATION.sameAs,
     parentOrganization: {
       '@type': 'Organization',
       name: 'Marcus & Millichap',
