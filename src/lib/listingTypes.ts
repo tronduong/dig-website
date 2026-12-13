@@ -165,6 +165,7 @@ export interface Listing {
   headlineFigures: FigureEntry[] | null;
   highlights: string[];
   description: string;
+  overview?: string;
   agentNames: string[];
   brokerOfRecord: string;
   image: string;

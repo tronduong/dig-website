@@ -116,6 +116,10 @@ const inEscrow = property.status === 'In Escrow';
           ))}
         </div>
 
+        {property.overview && (
+          <p class="property-omdemo-description">{property.overview}</p>
+        )}
+
         {topHighlights.length > 0 && (
           <div class="property-omdemo-highlights">
             <span class="property-omdemo-section-label">Investment Highlights</span>
@@ -472,6 +476,17 @@ const inEscrow = property.status === 'In Escrow';
     color: rgba(235, 242, 250, 0.55);
   }
 
+  .property-omdemo-description {
+    order: 3;
+    margin: 0;
+    font-size: var(--body-copy-size);
+    line-height: var(--body-copy-line-height);
+    color: rgba(235, 242, 250, 0.95);
+    text-wrap: pretty;
+  }
+  .property-omdemo-description ~ .property-omdemo-highlights { order: 4; }
+  .property-omdemo-description ~ .property-omdemo-groups { order: 5; }
+
   .property-omdemo-section-label {
     display: block;
     font-family: 'JetBrains Mono', monospace;
@@ -650,6 +665,8 @@ const inEscrow = property.status === 'In Escrow';
     }
     .property-omdemo-stat { padding: 14px 10px; }
     .property-omdemo-stat + .property-omdemo-stat { border-left: 1px solid rgba(235, 242, 250, 0.14); }
+    .property-omdemo-description { clear: both; margin-top: 58px; }
+    .property-omdemo-description ~ .property-omdemo-highlights { margin-top: 24px; }
     .property-omdemo-highlights { margin-top: 58px; }
     .property-omdemo-section-label { font-size: 15px; }
     .property-omdemo-groups { clear: both; margin-top: 0; }

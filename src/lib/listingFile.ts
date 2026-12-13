@@ -139,6 +139,7 @@ export const listingFileSchema = z
         },
       ),
     description: z.string(),
+    overview: text.optional(),
     agents: z
       .array(text.refine((name) => teamNames.has(name), { message: 'not on the team page (src/data/team.ts)' }))
       .min(1)
@@ -214,6 +215,7 @@ export function listingFromFile(file: ListingFile, base?: string): Listing {
     headlineFigures: file.figures === null ? null : (['price', ...file.figures] as FigureEntry[]),
     highlights: file.highlights,
     description: file.description,
+    overview: file.overview,
     agentNames: file.agents,
     brokerOfRecord: file.brokerOfRecord,
     image: images[0],
