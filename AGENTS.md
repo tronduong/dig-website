@@ -45,6 +45,14 @@ Run `npm test` and `npm run build` before pushing a change.
      `"pdf": { "file": ..., "date": ... }`.
 3. `npm test` and `npm run build` check every listing file and say what is wrong.
 
+## When a deal closes
+
+1. If it was a listing, set its `status` to Closed (never delete the file). It leaves the listings.
+2. Add it to `src/data/recentSales.ts` with one good real photo in `public/images/recent-sales/` (about 1,200 px wide,
+   under 300 KB, no prices or broker signs in the photo), city and state, property type, and one sentence:
+   "DIG closed this [type] in [City], [ST] in [year]." No prices, no buyer or seller role, and say "closed", not "sold".
+3. Facts come from the escrow timeline and the deal's OM or proposal. Ask Ron when anything is missing.
+
 ## Listing photos and OMs
 
 Listing photos and OM PDFs are stored in Vercel Blob, not in this repo. The site loads them from
