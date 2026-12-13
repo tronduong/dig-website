@@ -4,7 +4,7 @@ export const DIG_STATS = {
   states: 35,
   lowestCapRatePercent: 2.56,
   rankInCategoryOC: 1,
-  closedDeals: 362,
+  closedDeals: 350,
 } as const;
 
 export const careerVolumeText = `$${DIG_STATS.careerVolumeBillions.toFixed(1)}B`;

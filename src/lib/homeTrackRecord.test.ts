@@ -30,11 +30,11 @@ afterEach(() => {
 });
 
 describe('Home: the Track Record band', () => {
-  it('shows a set count as the number itself', async () => {
+  it('shows a set count as the number with a plus', async () => {
     count.value = 137;
     const html = band(await drawHome());
     expect(html).toContain('Closed deals');
-    expect(html).toMatch(/id="dig-closings-total"[^>]*data-target="137"[^>]*>137<\/div>/);
+    expect(html).toMatch(/id="dig-closings-total"[^>]*data-target="137"[^>]*>137\+<\/div>/);
   });
 
   it('shows no number when the count is null, and keeps its heading', async () => {

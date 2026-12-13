@@ -198,7 +198,7 @@ const homeStats = [
                 <div class="dig-closings-total-label" style="display:flex;align-items:flex-end;width:fit-content;border-bottom:1px solid rgba(235,242,250,.14);padding-bottom:12px;margin-bottom:24px;">
                   <span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:rgba(235,242,250,.65);">Closed deals</span>
                 </div>
-                <div id="dig-closings-total" data-target={CLOSED_DEALS} style="font-weight:900;font-size:clamp(65px,9vw,115px);line-height:.92;letter-spacing:-.035em;color:#f0c040;">{CLOSED_DEALS}</div>
+                <div id="dig-closings-total" data-target={CLOSED_DEALS} style="font-weight:900;font-size:clamp(65px,9vw,115px);line-height:.92;letter-spacing:-.035em;color:#f0c040;">{CLOSED_DEALS}+</div>
               </div>
             )
           }
@@ -920,14 +920,14 @@ const homeStats = [
 
         if (!totalEl) return;
         var target = parseInt(totalEl.getAttribute('data-target'), 10) || 0;
-        if (reduce) { totalEl.textContent = String(target); return; }
+        if (reduce) { totalEl.textContent = target + '+'; return; }
         var dur = 1400;
         var start = 0;
         function step(now) {
           if (!start) start = now;
           var p = Math.min((now - start) / dur, 1);
           var eased = 1 - Math.pow(1 - p, 3);
-          totalEl.textContent = String(Math.round(eased * target));
+          totalEl.textContent = Math.round(eased * target) + '+';
           if (p < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
