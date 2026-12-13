@@ -32,7 +32,10 @@ const navCategories = [
     icon: ArrowUpRight,
     path: '/properties',
     panelWidth: 300,
-    items: [] as { name: string; path: string; icon: typeof ArrowUpRight }[],
+    items: [
+      { name: 'Current Listings', path: '/properties', icon: ArrowUpRight },
+      { name: 'Recent Sales', path: '/recent-sales', icon: ArrowUpRight },
+    ],
   },
   {
     name: 'Company',
