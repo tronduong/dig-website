@@ -376,6 +376,7 @@ export function Footer() {
   ];
   const propertiesLinks = [
     { name: 'Current Listings', href: '/properties' },
+    { name: 'Recent Sales', href: '/recent-sales' },
   ];
   const companyLinks = [
     { name: 'Our Team', href: '/team' },

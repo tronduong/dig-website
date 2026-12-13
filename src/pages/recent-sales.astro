@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { RECENT_SALES } from '../data/recentSales';
+import {
+  breadcrumbSchema,
+  globalSchemaGraph,
+  mergeSchemaGraph,
+  webPageSchema,
+} from '../lib/seo/schema';
+
+const title = 'Recent Sales | Duong Investment Group';
+const description =
+  'Recent retail sales closed by Duong Investment Group, including shopping centers in Santa Ana and Corona del Mar.';
+
+const jsonLd = mergeSchemaGraph(
+  globalSchemaGraph(),
+  webPageSchema({ name: title, description, path: '/recent-sales' }),
+  breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Recent Sales', path: '/recent-sales' },
+  ]),
+);
+---
+
+<Layout title={title} description={description} canonicalPath="/recent-sales" jsonLd={jsonLd}>
+  <div class="recent-sales-page min-h-screen bg-background">
+    <div class="container mx-auto px-6 pt-12 pb-7">
+      <h1 class="text-2xl md:text-3xl font-black tracking-tight text-foreground">Recent Sales</h1>
+      <p class="recent-sales-lede">A few of the properties our team has sold.</p>
+    </div>
+
+    <div class="container mx-auto px-6 pt-3 pb-16">
+      <ul class="recent-sales-grid">
+        {RECENT_SALES.map((sale) => (
+          <li class="property-listing-card recent-sales-card">
+            <div class="property-listing-card-image-frame">
+              <img src={sale.photo} alt={`${sale.name}, ${sale.location}`} class="property-listing-card-image" loading="eager" decoding="async" />
+              <span class="dig-escrow-tag">Sold</span>
+            </div>
+            <div class="property-listing-card-body">
+              <span class="property-listing-card-location">{sale.location}</span>
+              <h2 class="property-listing-card-title recent-sales-name">{sale.name}</h2>
+              {sale.address !== sale.name && <p class="recent-sales-detail">{sale.address}</p>}
+              <p class="recent-sales-detail">{sale.type}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <p class="recent-sales-cta">
+        What could my property sell for?
+        <a href="/contact?intent=valuation">Request a confidential valuation</a>
+      </p>
+    </div>
+  </div>
+
+  <style>
+    .recent-sales-lede { margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: rgba(235, 242, 250, .7); }
+    .recent-sales-grid {
+      list-style: none; margin: 0; padding: 0;
+      display: grid; grid-template-columns: 1fr; gap: 24px; align-items: stretch;
+      max-width: 880px;
+    }
+    @media (min-width: 768px) { .recent-sales-grid { grid-template-columns: 1fr 1fr; } }
+    .recent-sales-card { cursor: default; }
+    .recent-sales-name { white-space: normal; }
+    .recent-sales-detail { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(235, 242, 250, .7); }
+    .recent-sales-cta { margin: 48px 0 0; font-size: 16px; line-height: 1.6; color: rgba(235, 242, 250, .7); }
+    .recent-sales-cta a { color: #f0c040; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; margin-left: 6px; }
+  </style>
+</Layout>
