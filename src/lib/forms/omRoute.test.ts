@@ -25,7 +25,7 @@ async function draw(request: Request): Promise<Response> {
   return container.renderToResponse(OmRoute as never, { routeType: 'endpoint', request });
 }
 
-const good = () => ({ name: 'Ada Lovelace', role: 'Principal', email: 'ada@example.com', listing_id: listing.id, count: '1', website: '' });
+const good = () => ({ first_name: 'Ada', last_name: 'Lovelace', role: 'Principal', email: 'ada@example.com', listing_id: listing.id, count: '1', website: '' });
 
 beforeEach(() => {
   saved = Object.fromEntries(NAMES.map((n) => [n, process.env[n]]));
@@ -129,19 +129,26 @@ describe('POST /api/om-download', () => {
     expect(resend).toHaveLength(0);
   });
 
-  it('refuses a missing or one-word name without sending', async () => {
-    const { name, ...noName } = good();
-    expect((await draw(post(noName))).status).toBe(400);
-    expect((await draw(post({ ...good(), name: 'Ada' }))).status).toBe(400);
-    expect((await draw(post({ ...good(), name: 'a'.repeat(101) + ' b' }))).status).toBe(400);
-    expect(resend).toHaveLength(0);
-  });
-
   it('refuses a missing or unknown role without sending', async () => {
     const { role, ...noRole } = good();
     expect((await draw(post(noRole))).status).toBe(400);
     expect((await draw(post({ ...good(), role: 'Agent' }))).status).toBe(400);
     expect(resend).toHaveLength(0);
+  });
+
+  it('refuses a missing first or last name, or one over 50 characters, without sending', async () => {
+    const { first_name, last_name, ...noNames } = good();
+    expect((await draw(post(noNames))).status).toBe(400);
+    expect((await draw(post({ ...good(), first_name: '  ' }))).status).toBe(400);
+    expect((await draw(post({ ...good(), last_name: '' }))).status).toBe(400);
+    expect((await draw(post({ ...good(), last_name: 'a'.repeat(51) }))).status).toBe(400);
+    expect(resend).toHaveLength(0);
+  });
+
+  it('accepts a one-word first name and keeps First Last in the subject', async () => {
+    await draw(post({ ...good(), first_name: 'Ada', last_name: 'King Lovelace' }));
+    expect(resend[0].subject.startsWith('OM download: Ada King Lovelace (Principal), ada@example.com, ')).toBe(true);
+    expect(resend[0].text).toContain('Name: Ada King Lovelace');
   });
 
   it('never writes the visitor email into the logs', async () => {

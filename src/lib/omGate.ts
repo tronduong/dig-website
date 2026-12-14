@@ -2,12 +2,14 @@ import { isEmailShape, toOneLine } from './forms/formChecks';
 
 export const OM_EMAIL_KEY = 'dig_om_email';
 export const OM_NAME_KEY = 'dig_om_name';
+export const OM_FIRST_KEY = 'dig_om_first';
+export const OM_LAST_KEY = 'dig_om_last';
 export const OM_ROLE_KEY = 'dig_om_role';
 export const OM_ROLES = ['Principal', 'Broker'] as const;
 export type OmRole = (typeof OM_ROLES)[number];
 export const OM_ROUTE = '/api/om-download';
 export const OM_EMAIL_MAX = 200;
-export const OM_NAME_MAX = 100;
+export const OM_NAME_PART_MAX = 50;
 export const OM_HONEYPOT_FIELD = 'website';
 
 export interface StorageLike {
@@ -30,26 +32,46 @@ export function readSavedEmail(storage: StorageLike | null | undefined): string 
   }
 }
 
-export function cleanName(raw: unknown): string | null {
+export function cleanNamePart(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const value = toOneLine(raw);
-  if (!value || value.length > OM_NAME_MAX) return null;
-  if (value.split(' ').filter(Boolean).length < 2) return null;
+  if (!value || value.length > OM_NAME_PART_MAX) return null;
   return value;
 }
 
-export function readSavedName(storage: StorageLike | null | undefined): string | null {
+export function joinName(first: string, last: string): string {
+  return first + ' ' + last;
+}
+
+export interface SavedName {
+  first: string;
+  last: string;
+}
+
+function readKey(storage: StorageLike | null | undefined, key: string): string | null {
   try {
-    return cleanName(storage?.getItem(OM_NAME_KEY));
+    return storage?.getItem(key) ?? null;
   } catch {
     return null;
   }
 }
 
-export function saveName(storage: StorageLike | null | undefined, name: string): boolean {
+export function readSavedNameParts(storage: StorageLike | null | undefined): SavedName {
+  const first = cleanNamePart(readKey(storage, OM_FIRST_KEY));
+  const last = cleanNamePart(readKey(storage, OM_LAST_KEY));
+  if (first && last) return { first, last };
+  const old = toOneLine(readKey(storage, OM_NAME_KEY) ?? '');
+  const space = old.indexOf(' ');
+  const oldFirst = space < 0 ? old : old.slice(0, space);
+  const oldLast = space < 0 ? '' : old.slice(space + 1);
+  return { first: first ?? cleanNamePart(oldFirst) ?? '', last: last ?? cleanNamePart(oldLast) ?? '' };
+}
+
+export function saveNameParts(storage: StorageLike | null | undefined, first: string, last: string): boolean {
   try {
     if (!storage) return false;
-    storage.setItem(OM_NAME_KEY, name);
+    storage.setItem(OM_FIRST_KEY, first);
+    storage.setItem(OM_LAST_KEY, last);
     return true;
   } catch {
     return false;
@@ -89,7 +111,9 @@ export function saveEmail(storage: StorageLike | null | undefined, email: string
 }
 
 export interface OmLead {
-  name: string;
+  name?: string;
+  first: string;
+  last: string;
   role: OmRole;
   email: string;
   listingId: string;
@@ -133,7 +157,8 @@ export function ordinal(n: number): string {
 export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   try {
     const body = new FormData();
-    body.set('name', lead.name);
+    body.set('first_name', lead.first);
+    body.set('last_name', lead.last);
     body.set('role', lead.role);
     body.set('email', lead.email);
     body.set('listing_id', lead.listingId);
@@ -154,8 +179,9 @@ export type OmRead =
 export function readOmRequest(formData: FormData): OmRead {
   const trap = formData.get(OM_HONEYPOT_FIELD);
   if (typeof trap === 'string' && trap.trim() !== '') return { kind: 'bot' };
-  const name = cleanName(formData.get('name'));
-  if (!name) return { kind: 'invalid', field: 'name' };
+  const first = cleanNamePart(formData.get('first_name'));
+  const last = cleanNamePart(formData.get('last_name'));
+  if (!first || !last) return { kind: 'invalid', field: 'name' };
   const email = cleanEmail(formData.get('email'));
   if (!email) return { kind: 'invalid', field: 'email' };
   const role = cleanRole(formData.get('role'));
@@ -165,7 +191,7 @@ export function readOmRequest(formData: FormData): OmRead {
   if (!/^[a-z0-9-]{1,100}$/.test(listingId)) return { kind: 'invalid', field: 'listing_id' };
   const count = parseCount(formData.get('count'));
   if (count === null) return { kind: 'invalid', field: 'count' };
-  return { kind: 'ok', lead: { name, email, role, listingId, count } };
+  return { kind: 'ok', lead: { name: joinName(first, last), first, last, email, role, listingId, count } };
 }
 
 export function omSubject(name: string, role: string, email: string, listingName: string, location: string): string {

@@ -5,13 +5,13 @@ import {
   composeOmText,
   createRateLimiter,
   nextDownloadCount,
-  cleanName,
+  cleanNamePart,
+  readSavedNameParts,
+  saveNameParts,
   cleanRole,
   readSavedRole,
   saveRole,
   omSubject,
-  readSavedName,
-  saveName,
   ordinal,
   parseCount,
   readOmRequest,
@@ -75,22 +75,22 @@ function form(fields: Record<string, string>): FormData {
 
 describe('readOmRequest', () => {
   it('reads a good request', () => {
-    expect(readOmRequest(form({ name: 'Ada Lovelace', email: 'ada@example.com', listing_id: 'whittier-ca', count: '2', role: 'Principal', website: '' }))).toEqual({
+    expect(readOmRequest(form({ first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com', listing_id: 'whittier-ca', count: '2', role: 'Principal', website: '' }))).toEqual({
       kind: 'ok',
-      lead: { name: 'Ada Lovelace', email: 'ada@example.com', listingId: 'whittier-ca', count: 2, role: 'Principal' },
+      lead: { name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace', email: 'ada@example.com', listingId: 'whittier-ca', count: 2, role: 'Principal' },
     });
   });
   it('treats a filled honeypot as a bot', () => {
-    expect(readOmRequest(form({ name: 'Ada Lovelace', email: 'ada@example.com', listing_id: 'x', website: 'http://spam' }))).toEqual({ kind: 'bot' });
+    expect(readOmRequest(form({ first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com', listing_id: 'x', website: 'http://spam' }))).toEqual({ kind: 'bot' });
   });
   it('flags a bad email and a bad listing id', () => {
-    expect(readOmRequest(form({ name: 'Ada Lovelace', email: 'nope', listing_id: 'x' }))).toEqual({ kind: 'invalid', field: 'email' });
-    expect(readOmRequest(form({ name: 'Ada Lovelace', listing_id: 'x' }))).toEqual({ kind: 'invalid', field: 'email' });
-    expect(readOmRequest(form({ name: 'Ada Lovelace', email: 'ada@example.com', listing_id: '../etc', role: 'Principal' }))).toEqual({ kind: 'invalid', field: 'listing_id' });
-    expect(readOmRequest(form({ name: 'Ada Lovelace', email: 'ada@example.com', role: 'Principal' }))).toEqual({ kind: 'invalid', field: 'listing_id' });
+    expect(readOmRequest(form({ first_name: 'Ada', last_name: 'Lovelace', email: 'nope', listing_id: 'x' }))).toEqual({ kind: 'invalid', field: 'email' });
+    expect(readOmRequest(form({ first_name: 'Ada', last_name: 'Lovelace', listing_id: 'x' }))).toEqual({ kind: 'invalid', field: 'email' });
+    expect(readOmRequest(form({ first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com', listing_id: '../etc', role: 'Principal' }))).toEqual({ kind: 'invalid', field: 'listing_id' });
+    expect(readOmRequest(form({ first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com', role: 'Principal' }))).toEqual({ kind: 'invalid', field: 'listing_id' });
   });
   it('needs a positive whole number for the count, and caps it at 999', () => {
-    const base = { name: 'Ada Lovelace', email: 'ada@example.com', listing_id: 'x', role: 'Principal' };
+    const base = { first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com', listing_id: 'x', role: 'Principal' };
     for (const bad of ['0', '-1', '2.5', 'abc', '', '1e3']) {
       expect(readOmRequest(form({ ...base, count: bad }))).toEqual({ kind: 'invalid', field: 'count' });
     }
@@ -106,7 +106,7 @@ describe('email text', () => {
   });
   it('lists who, what, where, how many times and when', () => {
     const text = composeOmText(
-      { name: 'Ada Lovelace', email: 'ada@example.com', listingId: 'a', count: 3, role: 'Principal' },
+      { name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace', email: 'ada@example.com', listingId: 'a', count: 3, role: 'Principal' },
       { name: 'Praise Chapel, Whittier, CA', address: '1 Main St', pageUrl: 'https://digtm.com/properties/a' },
       'Dec 14, 2026, 9:00 AM Pacific',
     );
@@ -121,7 +121,7 @@ describe('email text', () => {
     expect(text).toContain('Downloaded at Dec 14, 2026, 9:00 AM Pacific');
   });
   it('says 1st download the first time', () => {
-    const text = composeOmText({ name: 'Ada Lovelace', email: 'ada@example.com', listingId: 'a', count: 1, role: 'Principal' }, { name: 'n', address: 'a', pageUrl: 'p' }, 't');
+    const text = composeOmText({ name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace', email: 'ada@example.com', listingId: 'a', count: 1, role: 'Principal' }, { name: 'n', address: 'a', pageUrl: 'p' }, 't');
     expect(text).toContain('Downloads of this OM from this device: 1 (1st download)');
   });
 });
@@ -167,11 +167,12 @@ describe('download count', () => {
 describe('sendOmLead', () => {
   it('posts the lead and reports success', async () => {
     const fetchImpl = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
-    expect(await sendOmLead({ name: 'Ada Lovelace', email: 'ada@example.com', listingId: 'a', count: 1, role: 'Principal' }, fetchImpl as never)).toBe(true);
+    expect(await sendOmLead({ name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace', email: 'ada@example.com', listingId: 'a', count: 1, role: 'Principal' }, fetchImpl as never)).toBe(true);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/om-download');
     const body = init.body as FormData;
-    expect(body.get('name')).toBe('Ada Lovelace');
+    expect(body.get('first_name')).toBe('Ada');
+    expect(body.get('last_name')).toBe('Lovelace');
     expect(body.get('role')).toBe('Principal');
     expect(body.get('email')).toBe('ada@example.com');
     expect(body.get('listing_id')).toBe('a');
@@ -181,9 +182,9 @@ describe('sendOmLead', () => {
     const down = vi.fn(async () => {
       throw new Error('offline');
     });
-    expect(await sendOmLead({ name: 'Ada Lovelace', email: 'ada@example.com', listingId: 'a', count: 2, role: 'Principal' }, down as never)).toBe(false);
+    expect(await sendOmLead({ name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace', email: 'ada@example.com', listingId: 'a', count: 2, role: 'Principal' }, down as never)).toBe(false);
     const bad = vi.fn(async () => new Response('{}', { status: 502 }));
-    expect(await sendOmLead({ name: 'Ada Lovelace', email: 'ada@example.com', listingId: 'a', count: 2, role: 'Principal' }, bad as never)).toBe(false);
+    expect(await sendOmLead({ name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace', email: 'ada@example.com', listingId: 'a', count: 2, role: 'Principal' }, bad as never)).toBe(false);
   });
 });
 
@@ -200,40 +201,49 @@ describe('createRateLimiter', () => {
   });
 });
 
-describe('full name', () => {
-  it('accepts a first and last name, trimmed, with extra spaces squeezed', () => {
-    expect(cleanName('  Ada   Lovelace ')).toBe('Ada Lovelace');
-    expect(cleanName('Ada King Lovelace')).toBe('Ada King Lovelace');
+describe('first and last name', () => {
+  it('trims, squeezes spaces and strips control characters', () => {
+    expect(cleanNamePart('  Ada  ')).toBe('Ada');
+    expect(cleanNamePart('Mary\nJane')).toBe('Mary Jane');
+    expect(cleanNamePart('Ada')).toBe('Ada');
   });
-  it('strips control characters', () => {
-    expect(cleanName('Ada\nLovelace\tJr')).toBe('Ada Lovelace Jr');
+  it('rejects empty, non-string and parts over 50 characters', () => {
+    expect(cleanNamePart('')).toBeNull();
+    expect(cleanNamePart('   ')).toBeNull();
+    expect(cleanNamePart(null)).toBeNull();
+    expect(cleanNamePart(7)).toBeNull();
+    expect(cleanNamePart('a'.repeat(51))).toBeNull();
+    expect(cleanNamePart('a'.repeat(50))).toBe('a'.repeat(50));
   });
-  it.each(['', '   ', 'Ada', '  Ada  ', 'a'.repeat(101) + ' b'])('rejects %j', (value) => {
-    expect(cleanName(value)).toBeNull();
-  });
-  it('rejects non-strings and names over 100 characters', () => {
-    expect(cleanName(null)).toBeNull();
-    expect(cleanName(7)).toBeNull();
-    expect(cleanName('a'.repeat(60) + ' ' + 'b'.repeat(60))).toBeNull();
-  });
-  it('accepts a name of exactly 100 characters', () => {
-    const name = 'a'.repeat(49) + ' ' + 'b'.repeat(50);
-    expect(name.length).toBe(100);
-    expect(cleanName(name)).toBe(name);
-  });
-  it('is required by the request reader', () => {
+  it('is required by the request reader, and the notice name is First Last', () => {
     const base = { email: 'ada@example.com', listing_id: 'x', count: '1', role: 'Principal' };
     expect(readOmRequest(form(base))).toEqual({ kind: 'invalid', field: 'name' });
-    expect(readOmRequest(form({ ...base, name: 'Ada' }))).toEqual({ kind: 'invalid', field: 'name' });
-    expect(readOmRequest(form({ ...base, name: 'Ada Lovelace' }))).toMatchObject({ kind: 'ok', lead: { name: 'Ada Lovelace' } });
+    expect(readOmRequest(form({ ...base, first_name: 'Ada' }))).toEqual({ kind: 'invalid', field: 'name' });
+    expect(readOmRequest(form({ ...base, last_name: 'Lovelace' }))).toEqual({ kind: 'invalid', field: 'name' });
+    expect(readOmRequest(form({ ...base, first_name: 'Ada', last_name: 'a'.repeat(51) }))).toEqual({ kind: 'invalid', field: 'name' });
+    expect(readOmRequest(form({ ...base, first_name: ' Ada ', last_name: 'Lovelace' }))).toMatchObject({
+      kind: 'ok',
+      lead: { name: 'Ada Lovelace', first: 'Ada', last: 'Lovelace' },
+    });
   });
-  it('saves and reads the name next to the email', () => {
+  it('saves and reads first and last next to the email', () => {
     const store = memoryStore();
-    expect(readSavedName(store)).toBeNull();
-    expect(saveName(store, 'Ada Lovelace')).toBe(true);
-    expect(store.data['dig_om_name']).toBe('Ada Lovelace');
-    expect(readSavedName(store)).toBe('Ada Lovelace');
-    expect(readSavedName(memoryStore({ dig_om_name: 'Ada' }))).toBeNull();
+    expect(readSavedNameParts(store)).toEqual({ first: '', last: '' });
+    expect(saveNameParts(store, 'Ada', 'Lovelace')).toBe(true);
+    expect(store.data['dig_om_first']).toBe('Ada');
+    expect(store.data['dig_om_last']).toBe('Lovelace');
+    expect(readSavedNameParts(store)).toEqual({ first: 'Ada', last: 'Lovelace' });
+  });
+  it('splits an old saved full name on the first space', () => {
+    expect(readSavedNameParts(memoryStore({ dig_om_name: 'Ada Lovelace' }))).toEqual({ first: 'Ada', last: 'Lovelace' });
+    expect(readSavedNameParts(memoryStore({ dig_om_name: 'Ada King Lovelace' }))).toEqual({ first: 'Ada', last: 'King Lovelace' });
+    expect(readSavedNameParts(memoryStore({ dig_om_name: 'Ada' }))).toEqual({ first: 'Ada', last: '' });
+  });
+  it('prefers the new first and last keys over the old full name', () => {
+    expect(readSavedNameParts(memoryStore({ dig_om_name: 'Old Name', dig_om_first: 'Ada', dig_om_last: 'Lovelace' }))).toEqual({
+      first: 'Ada',
+      last: 'Lovelace',
+    });
   });
 });
 
@@ -244,7 +254,7 @@ describe('role', () => {
     for (const bad of ['principal', 'broker', 'Agent', '', ' Principal', null, 1]) expect(cleanRole(bad)).toBeNull();
   });
   it('is required by the request reader', () => {
-    const base = { name: 'Ada Lovelace', email: 'ada@example.com', listing_id: 'x', count: '1' };
+    const base = { first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com', listing_id: 'x', count: '1' };
     const noRole = new FormData();
     for (const [k, v] of Object.entries(base)) noRole.append(k, v);
     expect(readOmRequest(noRole)).toEqual({ kind: 'invalid', field: 'role' });
