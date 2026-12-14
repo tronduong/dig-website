@@ -1,8 +1,13 @@
 import { isEmailShape, toOneLine } from './forms/formChecks';
 
 export const OM_EMAIL_KEY = 'dig_om_email';
+export const OM_NAME_KEY = 'dig_om_name';
+export const OM_ROLE_KEY = 'dig_om_role';
+export const OM_ROLES = ['Principal', 'Broker'] as const;
+export type OmRole = (typeof OM_ROLES)[number];
 export const OM_ROUTE = '/api/om-download';
 export const OM_EMAIL_MAX = 200;
+export const OM_NAME_MAX = 100;
 export const OM_HONEYPOT_FIELD = 'website';
 
 export interface StorageLike {
@@ -25,6 +30,54 @@ export function readSavedEmail(storage: StorageLike | null | undefined): string 
   }
 }
 
+export function cleanName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const value = toOneLine(raw);
+  if (!value || value.length > OM_NAME_MAX) return null;
+  if (value.split(' ').filter(Boolean).length < 2) return null;
+  return value;
+}
+
+export function readSavedName(storage: StorageLike | null | undefined): string | null {
+  try {
+    return cleanName(storage?.getItem(OM_NAME_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function saveName(storage: StorageLike | null | undefined, name: string): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem(OM_NAME_KEY, name);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function cleanRole(raw: unknown): OmRole | null {
+  return typeof raw === 'string' && (OM_ROLES as readonly string[]).includes(raw) ? (raw as OmRole) : null;
+}
+
+export function readSavedRole(storage: StorageLike | null | undefined): OmRole | null {
+  try {
+    return cleanRole(storage?.getItem(OM_ROLE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function saveRole(storage: StorageLike | null | undefined, role: OmRole): boolean {
+  try {
+    if (!storage) return false;
+    storage.setItem(OM_ROLE_KEY, role);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function saveEmail(storage: StorageLike | null | undefined, email: string): boolean {
   try {
     if (!storage) return false;
@@ -36,6 +89,8 @@ export function saveEmail(storage: StorageLike | null | undefined, email: string
 }
 
 export interface OmLead {
+  name: string;
+  role: OmRole;
   email: string;
   listingId: string;
   count: number;
@@ -78,6 +133,8 @@ export function ordinal(n: number): string {
 export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch): Promise<boolean> {
   try {
     const body = new FormData();
+    body.set('name', lead.name);
+    body.set('role', lead.role);
     body.set('email', lead.email);
     body.set('listing_id', lead.listingId);
     body.set('count', String(lead.count));
@@ -92,23 +149,27 @@ export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch):
 export type OmRead =
   | { kind: 'ok'; lead: OmLead }
   | { kind: 'bot' }
-  | { kind: 'invalid'; field: 'email' | 'listing_id' | 'count' };
+  | { kind: 'invalid'; field: 'name' | 'email' | 'role' | 'listing_id' | 'count' };
 
 export function readOmRequest(formData: FormData): OmRead {
   const trap = formData.get(OM_HONEYPOT_FIELD);
   if (typeof trap === 'string' && trap.trim() !== '') return { kind: 'bot' };
+  const name = cleanName(formData.get('name'));
+  if (!name) return { kind: 'invalid', field: 'name' };
   const email = cleanEmail(formData.get('email'));
   if (!email) return { kind: 'invalid', field: 'email' };
+  const role = cleanRole(formData.get('role'));
+  if (!role) return { kind: 'invalid', field: 'role' };
   const id = formData.get('listing_id');
   const listingId = typeof id === 'string' ? id.trim() : '';
   if (!/^[a-z0-9-]{1,100}$/.test(listingId)) return { kind: 'invalid', field: 'listing_id' };
   const count = parseCount(formData.get('count'));
   if (count === null) return { kind: 'invalid', field: 'count' };
-  return { kind: 'ok', lead: { email, listingId, count } };
+  return { kind: 'ok', lead: { name, email, role, listingId, count } };
 }
 
-export function omSubject(email: string, listingName: string, location: string): string {
-  return toOneLine(`OM download: ${email}, ${listingName}, ${location}`);
+export function omSubject(name: string, role: string, email: string, listingName: string, location: string): string {
+  return toOneLine(`OM download: ${name} (${role}), ${email}, ${listingName}, ${location}`);
 }
 
 export function composeOmText(
@@ -119,7 +180,9 @@ export function composeOmText(
   return [
     'Someone downloaded an OM. Reply to this email to reach them directly.',
     '',
+    `Name: ${lead.name}`,
     `Email: ${lead.email}`,
+    `Role: ${lead.role}`,
     `Listing: ${listing.name}`,
     `Address: ${listing.address}`,
     `Page: ${listing.pageUrl}`,

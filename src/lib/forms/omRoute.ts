@@ -86,7 +86,7 @@ export async function handleOmDownload(request: Request): Promise<Response> {
       from: settings.sender,
       to: settings.leadInbox,
       replyTo: read.lead.email,
-      subject: omSubject(read.lead.email, name, listing.location),
+      subject: omSubject(read.lead.name, read.lead.role, read.lead.email, name, listing.location),
       text: composeOmText(read.lead, { name: `${name}, ${listing.location}`, address: listing.address, pageUrl: `${url.origin}/properties/${listing.id}` }, pacificTime(new Date())),
     });
     if (!sent.ok) {

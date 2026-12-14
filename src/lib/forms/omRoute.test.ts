@@ -25,7 +25,7 @@ async function draw(request: Request): Promise<Response> {
   return container.renderToResponse(OmRoute as never, { routeType: 'endpoint', request });
 }
 
-const good = () => ({ email: 'ada@example.com', listing_id: listing.id, count: '1', website: '' });
+const good = () => ({ name: 'Ada Lovelace', role: 'Principal', email: 'ada@example.com', listing_id: listing.id, count: '1', website: '' });
 
 beforeEach(() => {
   saved = Object.fromEntries(NAMES.map((n) => [n, process.env[n]]));
@@ -59,11 +59,13 @@ describe('POST /api/om-download', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(resend).toHaveLength(1);
-    expect(resend[0].subject).toBe(`OM download: ada@example.com, ${splitListingTitle(listing.title).head}, ${listing.location}`);
+    expect(resend[0].subject).toBe(`OM download: Ada Lovelace (Principal), ada@example.com, ${splitListingTitle(listing.title).head}, ${listing.location}`);
     expect(resend[0].text).toContain('Downloads of this OM from this device: 1 (1st download)');
     expect(resend[0].to).toEqual(['leads@dig.test']);
     expect(resend[0].reply_to).toBe('ada@example.com');
+    expect(resend[0].text).toContain('Name: Ada Lovelace');
     expect(resend[0].text).toContain('Email: ada@example.com');
+    expect(resend[0].text).toContain('Role: Principal');
     expect(resend[0].text).toContain(`/properties/${listing.id}`);
   });
 
@@ -124,6 +126,21 @@ describe('POST /api/om-download', () => {
     expect((await draw(post(noCount))).status).toBe(400);
     expect((await draw(post({ ...good(), count: '0' }))).status).toBe(400);
     expect((await draw(post({ ...good(), count: 'lots' }))).status).toBe(400);
+    expect(resend).toHaveLength(0);
+  });
+
+  it('refuses a missing or one-word name without sending', async () => {
+    const { name, ...noName } = good();
+    expect((await draw(post(noName))).status).toBe(400);
+    expect((await draw(post({ ...good(), name: 'Ada' }))).status).toBe(400);
+    expect((await draw(post({ ...good(), name: 'a'.repeat(101) + ' b' }))).status).toBe(400);
+    expect(resend).toHaveLength(0);
+  });
+
+  it('refuses a missing or unknown role without sending', async () => {
+    const { role, ...noRole } = good();
+    expect((await draw(post(noRole))).status).toBe(400);
+    expect((await draw(post({ ...good(), role: 'Agent' }))).status).toBe(400);
     expect(resend).toHaveLength(0);
   });
 

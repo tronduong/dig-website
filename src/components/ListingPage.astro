@@ -101,9 +101,18 @@ const inEscrow = property.status === 'In Escrow';
           <dialog class="om-gate" data-om-dialog aria-labelledby="om-gate-title">
             <form class="om-gate-form" data-om-form novalidate>
               <p class="om-gate-title" id="om-gate-title">Download the OM</p>
-              <p class="om-gate-line">Enter your email to download the OM. You'll only need to do this once.</p>
-              <label class="om-gate-label" for="om-gate-email">Email</label>
+              <p class="om-gate-line">Enter your full name and email to download the OM. You'll only need to do this once.</p>
+              <label class="om-gate-label" for="om-gate-name">Full Name</label>
+              <input class="om-gate-input" id="om-gate-name" name="name" type="text" autocomplete="name" maxlength="100" required />
+              <label class="om-gate-label om-gate-label-next" for="om-gate-email">Email</label>
               <input class="om-gate-input" id="om-gate-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required />
+              <fieldset class="om-gate-roles">
+                <legend class="om-gate-label om-gate-label-next">I am a</legend>
+                <div class="om-gate-role-row">
+                  <label class="om-gate-role"><input type="radio" name="role" value="Principal" /> Principal</label>
+                  <label class="om-gate-role"><input type="radio" name="role" value="Broker" /> Broker</label>
+                </div>
+              </fieldset>
               <input class="om-gate-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <p class="om-gate-error" role="alert" data-om-error hidden></p>
               <div class="om-gate-actions">
@@ -443,6 +452,7 @@ const inEscrow = property.status === 'In Escrow';
   .om-gate-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #f0c040; }
   .om-gate-line { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: rgba(235, 242, 250, 0.85); }
   .om-gate-label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(235, 242, 250, 0.7); }
+  .om-gate-label-next { margin-top: 12px; }
   .om-gate-input {
     display: block;
     width: 100%;
@@ -457,6 +467,35 @@ const inEscrow = property.status === 'In Escrow';
     transition: border-color 0.14s;
   }
   .om-gate-input:focus { border-color: #f0c040; }
+  .om-gate-roles { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .om-gate-role-row { display: flex; gap: 10px; }
+  .om-gate-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    padding: 11px 16px;
+    min-height: 44px;
+    border: 1px solid rgba(235, 242, 250, 0.14);
+    cursor: pointer;
+    font-size: 14px;
+    color: rgba(235, 242, 250, 0.85);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .om-gate-role:hover { border-color: rgba(240, 192, 64, 0.5); }
+  .om-gate-role input {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 1px solid rgba(235, 242, 250, 0.4);
+    border-radius: 0;
+    margin: 0;
+    flex: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .om-gate-role input:checked { background-color: #f0c040; border-color: #f0c040; }
+  .om-gate-role input:focus-visible { outline: 2px solid #f0c040; outline-offset: 2px; }
+  .om-gate-role:has(input:checked) { border-color: #f0c040; color: #f0c040; }
   .om-gate-trap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
   .om-gate-error { margin: 8px 0 0; font-size: 13px; color: #ffb4a8; }
   .om-gate-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
@@ -784,7 +823,7 @@ const inEscrow = property.status === 'In Escrow';
 </style>
 
 <script>
-  import { cleanEmail, nextDownloadCount, readSavedEmail, saveEmail, sendOmLead } from '../lib/omGate';
+  import { cleanEmail, cleanName, cleanRole, nextDownloadCount, readSavedEmail, readSavedName, readSavedRole, saveEmail, saveName, saveRole, sendOmLead, type OmRole } from '../lib/omGate';
 
   const link = document.querySelector<HTMLAnchorElement>('[data-om-link]');
   const dialog = document.querySelector<HTMLDialogElement>('[data-om-dialog]');
@@ -792,6 +831,7 @@ const inEscrow = property.status === 'In Escrow';
   const done = dialog?.querySelector<HTMLElement>('[data-om-done]');
   const error = dialog?.querySelector<HTMLElement>('[data-om-error]');
   const input = dialog?.querySelector<HTMLInputElement>('input[name="email"]');
+  const nameInput = dialog?.querySelector<HTMLInputElement>('input[name="name"]');
 
   const store = (): Storage | null => {
     try {
@@ -806,26 +846,41 @@ const inEscrow = property.status === 'In Escrow';
     if (typeof gtag === 'function') gtag('event', 'om_download', { listing_id: listingId });
   };
 
-  if (link && dialog && form && done && error && input && typeof dialog.showModal === 'function') {
+  if (link && dialog && form && done && error && input && nameInput && typeof dialog.showModal === 'function') {
     const listingId = link.dataset.listingId ?? '';
 
     link.addEventListener('click', (event) => {
       const saved = readSavedEmail(store());
-      if (saved) {
+      const savedName = readSavedName(store());
+      const savedRole = readSavedRole(store());
+      if (saved && savedName && savedRole) {
         fireGa(listingId);
-        void sendOmLead({ email: saved, listingId, count: nextDownloadCount(store(), listingId) });
+        void sendOmLead({ name: savedName, email: saved, role: savedRole, listingId, count: nextDownloadCount(store(), listingId) });
         return;
       }
       event.preventDefault();
+      if (savedName) nameInput.value = savedName;
+      if (saved) input.value = saved;
+      if (savedRole) {
+        const radio = form.querySelector<HTMLInputElement>('input[name="role"][value="' + savedRole + '"]');
+        if (radio) radio.checked = true;
+      }
       form.hidden = false;
       done.hidden = true;
       error.hidden = true;
       dialog.showModal();
-      input.focus();
+      nameInput.focus();
     });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      const name = cleanName(nameInput.value);
+      if (!name) {
+        error.textContent = 'Please enter your first and last name.';
+        error.hidden = false;
+        nameInput.focus();
+        return;
+      }
       const email = cleanEmail(input.value);
       if (!email) {
         error.textContent = 'Please check your email address: it should look like name@example.com.';
@@ -833,7 +888,17 @@ const inEscrow = property.status === 'In Escrow';
         input.focus();
         return;
       }
+      const picked = form.querySelector<HTMLInputElement>('input[name="role"]:checked');
+      const role: OmRole | null = cleanRole(picked?.value);
+      if (!role) {
+        error.textContent = 'Please choose Principal or Broker.';
+        error.hidden = false;
+        form.querySelector<HTMLInputElement>('input[name="role"]')?.focus();
+        return;
+      }
+      saveName(store(), name);
       saveEmail(store(), email);
+      saveRole(store(), role);
       const start = document.createElement('a');
       start.href = link.href;
       start.target = '_blank';
@@ -843,9 +908,13 @@ const inEscrow = property.status === 'In Escrow';
       start.click();
       start.remove();
       fireGa(listingId);
-      void sendOmLead({ email, listingId, count: nextDownloadCount(store(), listingId) });
+      void sendOmLead({ name, email, role, listingId, count: nextDownloadCount(store(), listingId) });
       form.hidden = true;
       done.hidden = false;
+    });
+
+    form.addEventListener('input', () => {
+      error.hidden = true;
     });
 
     dialog.querySelectorAll<HTMLElement>('[data-om-cancel]').forEach((button) => button.addEventListener('click', () => dialog.close()));
