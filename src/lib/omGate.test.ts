@@ -4,7 +4,10 @@ import {
   cleanEmail,
   composeOmText,
   createRateLimiter,
+  nextDownloadCount,
   omSubject,
+  ordinal,
+  parseCount,
   readOmRequest,
   readSavedEmail,
   saveEmail,
@@ -66,9 +69,9 @@ function form(fields: Record<string, string>): FormData {
 
 describe('readOmRequest', () => {
   it('reads a good request', () => {
-    expect(readOmRequest(form({ email: 'ada@example.com', listing_id: 'whittier-ca', first_time: 'yes', website: '' }))).toEqual({
+    expect(readOmRequest(form({ email: 'ada@example.com', listing_id: 'whittier-ca', count: '2', website: '' }))).toEqual({
       kind: 'ok',
-      lead: { email: 'ada@example.com', listingId: 'whittier-ca', firstTime: true },
+      lead: { email: 'ada@example.com', listingId: 'whittier-ca', count: 2 },
     });
   });
   it('treats a filled honeypot as a bot', () => {
@@ -80,13 +83,24 @@ describe('readOmRequest', () => {
     expect(readOmRequest(form({ email: 'ada@example.com', listing_id: '../etc' }))).toEqual({ kind: 'invalid', field: 'listing_id' });
     expect(readOmRequest(form({ email: 'ada@example.com' }))).toEqual({ kind: 'invalid', field: 'listing_id' });
   });
+  it('needs a positive whole number for the count, and caps it at 999', () => {
+    const base = { email: 'ada@example.com', listing_id: 'x' };
+    for (const bad of ['0', '-1', '2.5', 'abc', '', '1e3']) {
+      expect(readOmRequest(form({ ...base, count: bad }))).toEqual({ kind: 'invalid', field: 'count' });
+    }
+    expect(readOmRequest(form(base))).toEqual({ kind: 'invalid', field: 'count' });
+    expect(readOmRequest(form({ ...base, count: '3' }))).toMatchObject({ kind: 'ok', lead: { count: 3 } });
+    expect(readOmRequest(form({ ...base, count: '5000' }))).toMatchObject({ kind: 'ok', lead: { count: 999 } });
+  });
 });
 
 describe('email text', () => {
-  it('names the listing in the subject and lists who, what, where and when', () => {
-    expect(omSubject('Praise Chapel, Whittier, CA')).toBe('OM download: Praise Chapel, Whittier, CA');
+  it('puts the visitor email and listing in the subject so repeat downloads thread together', () => {
+    expect(omSubject('ada@example.com', 'Praise Chapel', 'Whittier, CA')).toBe('OM download: ada@example.com, Praise Chapel, Whittier, CA');
+  });
+  it('lists who, what, where, how many times and when', () => {
     const text = composeOmText(
-      { email: 'ada@example.com', listingId: 'a', firstTime: false },
+      { email: 'ada@example.com', listingId: 'a', count: 3 },
       { name: 'Praise Chapel, Whittier, CA', address: '1 Main St', pageUrl: 'https://digtm.com/properties/a' },
       'Dec 14, 2026, 9:00 AM Pacific',
     );
@@ -94,29 +108,71 @@ describe('email text', () => {
     expect(text).toContain('Listing: Praise Chapel, Whittier, CA');
     expect(text).toContain('Address: 1 Main St');
     expect(text).toContain('Page: https://digtm.com/properties/a');
-    expect(text).toContain('returning visitor');
+    expect(text).toContain('Downloads of this OM from this device: 3 (3rd download)');
     expect(text).toContain('Downloaded at Dec 14, 2026, 9:00 AM Pacific');
+  });
+  it('says 1st download the first time', () => {
+    const text = composeOmText({ email: 'ada@example.com', listingId: 'a', count: 1 }, { name: 'n', address: 'a', pageUrl: 'p' }, 't');
+    expect(text).toContain('Downloads of this OM from this device: 1 (1st download)');
+  });
+});
+
+describe('download count', () => {
+  it('counts each listing separately in storage', () => {
+    const store = memoryStore();
+    expect(nextDownloadCount(store, 'a')).toBe(1);
+    expect(nextDownloadCount(store, 'a')).toBe(2);
+    expect(nextDownloadCount(store, 'b')).toBe(1);
+    expect(nextDownloadCount(store, 'a')).toBe(3);
+    expect(store.data['dig_om_count:a']).toBe('3');
+  });
+  it('starts over from 1 if the saved count is junk, and survives storage that is missing or throws', () => {
+    expect(nextDownloadCount(memoryStore({ 'dig_om_count:a': 'junk' }), 'a')).toBe(1);
+    const broken = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    expect(nextDownloadCount(broken, 'a')).toBe(1);
+    expect(nextDownloadCount(null, 'a')).toBe(1);
+  });
+  it('never goes above 999', () => {
+    expect(nextDownloadCount(memoryStore({ 'dig_om_count:a': '999' }), 'a')).toBe(999);
+  });
+  it('writes ordinals', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd']);
+  });
+  it('parses the count strictly', () => {
+    expect(parseCount('1')).toBe(1);
+    expect(parseCount(' 12 ')).toBe(12);
+    expect(parseCount('1000')).toBe(999);
+    expect(parseCount('0')).toBeNull();
+    expect(parseCount(3)).toBeNull();
+    expect(parseCount(null)).toBeNull();
   });
 });
 
 describe('sendOmLead', () => {
   it('posts the lead and reports success', async () => {
     const fetchImpl = vi.fn(async () => new Response('{"ok":true}', { status: 200 }));
-    expect(await sendOmLead({ email: 'ada@example.com', listingId: 'a', firstTime: true }, fetchImpl as never)).toBe(true);
+    expect(await sendOmLead({ email: 'ada@example.com', listingId: 'a', count: 1 }, fetchImpl as never)).toBe(true);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/om-download');
     const body = init.body as FormData;
     expect(body.get('email')).toBe('ada@example.com');
     expect(body.get('listing_id')).toBe('a');
-    expect(body.get('first_time')).toBe('yes');
+    expect(body.get('count')).toBe('1');
   });
   it('never throws when the send fails', async () => {
     const down = vi.fn(async () => {
       throw new Error('offline');
     });
-    expect(await sendOmLead({ email: 'ada@example.com', listingId: 'a', firstTime: false }, down as never)).toBe(false);
+    expect(await sendOmLead({ email: 'ada@example.com', listingId: 'a', count: 2 }, down as never)).toBe(false);
     const bad = vi.fn(async () => new Response('{}', { status: 502 }));
-    expect(await sendOmLead({ email: 'ada@example.com', listingId: 'a', firstTime: false }, bad as never)).toBe(false);
+    expect(await sendOmLead({ email: 'ada@example.com', listingId: 'a', count: 2 }, bad as never)).toBe(false);
   });
 });
 

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import * as OmRoute from '../../pages/api/om-download';
 import { staticListings } from '../../data/listings';
+import { splitListingTitle } from '../../lib/listingTitle';
 
 const ORIGIN = 'https://dig.test';
 const listing = staticListings[0];
@@ -24,7 +25,7 @@ async function draw(request: Request): Promise<Response> {
   return container.renderToResponse(OmRoute as never, { routeType: 'endpoint', request });
 }
 
-const good = () => ({ email: 'ada@example.com', listing_id: listing.id, first_time: 'yes', website: '' });
+const good = () => ({ email: 'ada@example.com', listing_id: listing.id, count: '1', website: '' });
 
 beforeEach(() => {
   saved = Object.fromEntries(NAMES.map((n) => [n, process.env[n]]));
@@ -58,7 +59,8 @@ describe('POST /api/om-download', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(resend).toHaveLength(1);
-    expect(resend[0].subject.startsWith('OM download: ')).toBe(true);
+    expect(resend[0].subject).toBe(`OM download: ada@example.com, ${splitListingTitle(listing.title).head}, ${listing.location}`);
+    expect(resend[0].text).toContain('Downloads of this OM from this device: 1 (1st download)');
     expect(resend[0].to).toEqual(['leads@dig.test']);
     expect(resend[0].reply_to).toBe('ada@example.com');
     expect(resend[0].text).toContain('Email: ada@example.com');
@@ -109,6 +111,20 @@ describe('POST /api/om-download', () => {
       request: new Request(`${ORIGIN}/api/om-download`, { method: 'GET' }),
     });
     expect(res.status).toBe(405);
+  });
+
+  it('sends a notice on a repeat download and names the count', async () => {
+    await draw(post({ ...good(), count: '3' }));
+    expect(resend).toHaveLength(1);
+    expect(resend[0].text).toContain('Downloads of this OM from this device: 3 (3rd download)');
+  });
+
+  it('refuses a missing or bad count without sending', async () => {
+    const { count, ...noCount } = good();
+    expect((await draw(post(noCount))).status).toBe(400);
+    expect((await draw(post({ ...good(), count: '0' }))).status).toBe(400);
+    expect((await draw(post({ ...good(), count: 'lots' }))).status).toBe(400);
+    expect(resend).toHaveLength(0);
   });
 
   it('never writes the visitor email into the logs', async () => {

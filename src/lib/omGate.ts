@@ -38,7 +38,41 @@ export function saveEmail(storage: StorageLike | null | undefined, email: string
 export interface OmLead {
   email: string;
   listingId: string;
-  firstTime: boolean;
+  count: number;
+}
+
+export const OM_COUNT_MAX = 999;
+export const OM_COUNT_PREFIX = 'dig_om_count:';
+
+export function parseCount(raw: unknown): number | null {
+  if (typeof raw !== 'string' || !/^[0-9]{1,9}$/.test(raw.trim())) return null;
+  const n = Number(raw.trim());
+  if (!Number.isInteger(n) || n < 1) return null;
+  return Math.min(n, OM_COUNT_MAX);
+}
+
+export function nextDownloadCount(storage: StorageLike | null | undefined, listingId: string): number {
+  const key = OM_COUNT_PREFIX + listingId;
+  let previous = 0;
+  try {
+    const stored = storage?.getItem(key);
+    if (typeof stored === 'string' && /^[0-9]{1,9}$/.test(stored)) previous = Number(stored);
+  } catch {
+    previous = 0;
+  }
+  const next = Math.min(previous + 1, OM_COUNT_MAX);
+  try {
+    storage?.setItem(key, String(next));
+  } catch {
+    // The count is a bonus. The download and the notice still go ahead.
+  }
+  return next;
+}
+
+export function ordinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return n + 'th';
+  return n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th');
 }
 
 export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch): Promise<boolean> {
@@ -46,7 +80,7 @@ export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch):
     const body = new FormData();
     body.set('email', lead.email);
     body.set('listing_id', lead.listingId);
-    body.set('first_time', lead.firstTime ? 'yes' : 'no');
+    body.set('count', String(lead.count));
     body.set(OM_HONEYPOT_FIELD, '');
     const res = await fetchImpl(OM_ROUTE, { method: 'POST', body, keepalive: true });
     return res.ok;
@@ -58,7 +92,7 @@ export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch):
 export type OmRead =
   | { kind: 'ok'; lead: OmLead }
   | { kind: 'bot' }
-  | { kind: 'invalid'; field: 'email' | 'listing_id' };
+  | { kind: 'invalid'; field: 'email' | 'listing_id' | 'count' };
 
 export function readOmRequest(formData: FormData): OmRead {
   const trap = formData.get(OM_HONEYPOT_FIELD);
@@ -68,11 +102,13 @@ export function readOmRequest(formData: FormData): OmRead {
   const id = formData.get('listing_id');
   const listingId = typeof id === 'string' ? id.trim() : '';
   if (!/^[a-z0-9-]{1,100}$/.test(listingId)) return { kind: 'invalid', field: 'listing_id' };
-  return { kind: 'ok', lead: { email, listingId, firstTime: formData.get('first_time') === 'yes' } };
+  const count = parseCount(formData.get('count'));
+  if (count === null) return { kind: 'invalid', field: 'count' };
+  return { kind: 'ok', lead: { email, listingId, count } };
 }
 
-export function omSubject(listingName: string): string {
-  return toOneLine(`OM download: ${listingName}`);
+export function omSubject(email: string, listingName: string, location: string): string {
+  return toOneLine(`OM download: ${email}, ${listingName}, ${location}`);
 }
 
 export function composeOmText(
@@ -87,7 +123,7 @@ export function composeOmText(
     `Listing: ${listing.name}`,
     `Address: ${listing.address}`,
     `Page: ${listing.pageUrl}`,
-    `Entered email on this download: ${lead.firstTime ? 'yes, first time on this device' : 'no, returning visitor'}`,
+    `Downloads of this OM from this device: ${lead.count} (${ordinal(lead.count)} download)`,
     '',
     `Downloaded at ${when}`,
   ].join('\n');

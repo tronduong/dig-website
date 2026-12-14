@@ -784,7 +784,7 @@ const inEscrow = property.status === 'In Escrow';
 </style>
 
 <script>
-  import { cleanEmail, readSavedEmail, saveEmail, sendOmLead } from '../lib/omGate';
+  import { cleanEmail, nextDownloadCount, readSavedEmail, saveEmail, sendOmLead } from '../lib/omGate';
 
   const link = document.querySelector<HTMLAnchorElement>('[data-om-link]');
   const dialog = document.querySelector<HTMLDialogElement>('[data-om-dialog]');
@@ -813,7 +813,7 @@ const inEscrow = property.status === 'In Escrow';
       const saved = readSavedEmail(store());
       if (saved) {
         fireGa(listingId);
-        void sendOmLead({ email: saved, listingId, firstTime: false });
+        void sendOmLead({ email: saved, listingId, count: nextDownloadCount(store(), listingId) });
         return;
       }
       event.preventDefault();
@@ -843,7 +843,7 @@ const inEscrow = property.status === 'In Escrow';
       start.click();
       start.remove();
       fireGa(listingId);
-      void sendOmLead({ email, listingId, firstTime: true });
+      void sendOmLead({ email, listingId, count: nextDownloadCount(store(), listingId) });
       form.hidden = true;
       done.hidden = false;
     });
