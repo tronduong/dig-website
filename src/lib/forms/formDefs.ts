@@ -148,7 +148,7 @@ export function fieldProblemWords(def: FormDef, field: string, reason: FieldReas
   return `"${label}" is too long (${cap.toLocaleString('en-US')} characters at most). Please shorten it.`;
 }
 
-function pacificTime(when: Date): string {
+export function pacificTime(when: Date): string {
   const text = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Los_Angeles',
     dateStyle: 'medium',
