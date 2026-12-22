@@ -1,5 +1,6 @@
 import { MAX_FILE_BYTES_TOTAL } from './formChecks';
 import { fieldProblemWords, type FieldReason, type FormDef } from './formDefs';
+import { addAttributionFields } from '../attribution';
 
 export const FAILURE_WORDS =
   "We couldn't send this. Please try again, or email Ron directly at ron.duong@marcusmillichap.com.";
@@ -42,6 +43,7 @@ export async function submitForm(options: SubmitOptions): Promise<SubmitOutcome>
   const doFetch = options.fetchImpl ?? fetch;
 
   if (options.submissionId) body.set(SUBMISSION_FIELD, options.submissionId);
+  addAttributionFields(body);
   if (options.getToken) {
     try {
       const token = await options.getToken();

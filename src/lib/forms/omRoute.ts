@@ -3,9 +3,11 @@ import { pacificTime } from './formDefs';
 import { writeFormLog } from './formLog';
 import { sendEmail } from './formSend';
 import { readFormSettings } from './formSettings';
-import { composeOmText, createRateLimiter, omSubject, readOmRequest } from '../omGate';
+import { composeOmText, createRateLimiter, joinName, omSubject, readOmRequest } from '../omGate';
 import { shownListing } from '../listings';
 import { splitListingTitle } from '../listingTitle';
+import { readAttributionFields, readPageUrl, withAttributionLines } from '../attribution';
+import { buildLeadRecord, storeLead } from './leadStore';
 
 const ROUTE = '/api/om-download';
 const perVisitor = createRateLimiter(30, 10 * 60 * 1000);
@@ -81,18 +83,44 @@ export async function handleOmDownload(request: Request): Promise<Response> {
 
     const url = new URL(request.url);
     const name = splitListingTitle(listing.title).head;
+    const attribution = readAttributionFields(formData);
+    const pageUrl = `${url.origin}/properties/${listing.id}`;
     const sent = await sendEmail({
       apiKey: settings.resendApiKey,
       from: settings.sender,
       to: settings.leadInbox,
       replyTo: read.lead.email,
       subject: omSubject(read.lead.name, read.lead.role, read.lead.email, name, listing.location),
-      text: composeOmText(read.lead, { name: `${name}, ${listing.location}`, address: listing.address, pageUrl: `${url.origin}/properties/${listing.id}` }, pacificTime(new Date())),
+      text: withAttributionLines(
+        composeOmText(read.lead, { name: `${name}, ${listing.location}`, address: listing.address, pageUrl }, pacificTime(new Date())),
+        attribution,
+      ),
     });
     if (!sent.ok) {
       end('send_failed', 'error', sent.status);
       return answer(502, { ok: false, error: 'send_failed' });
     }
+    await storeLead(
+      buildLeadRecord(
+        {
+          formType: 'om_download',
+          firstName: read.lead.first,
+          lastName: read.lead.last,
+          fullName: read.lead.name ?? joinName(read.lead.first, read.lead.last),
+          email: read.lead.email,
+          phone: '',
+          role: read.lead.role,
+          listingId: listing.id,
+          listingName: `${name}, ${listing.location}`,
+          propertyAddress: listing.address,
+          topic: '',
+          pageUrl: readPageUrl(formData) || pageUrl,
+          attribution,
+        },
+        requestId,
+      ),
+      { route: ROUTE, requestId },
+    );
     end('ok');
     return answer(200, { ok: true });
   } catch {

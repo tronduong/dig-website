@@ -6,6 +6,8 @@ import { createHash } from 'node:crypto';
 import { BOT_TOKEN_FIELD, SUBMISSION_FIELD } from './formClient';
 import { readFormSettings } from './formSettings';
 import { verifyBotToken } from './turnstile';
+import { readAttributionFields, readPageUrl, withAttributionLines } from '../attribution';
+import { buildLeadRecord, leadRole, splitFullName, storeLead } from './leadStore';
 
 export const FILE_FIELD = 'supporting_files';
 
@@ -95,7 +97,8 @@ async function run(def: FormDef, request: Request, requestId: string, startedAt:
   }
 
   const url = new URL(request.url);
-  const text = composeText(def, values, `${url.host}${url.pathname}`, new Date());
+  const attribution = readAttributionFields(formData);
+  const text = withAttributionLines(composeText(def, values, `${url.host}${url.pathname}`, new Date()), attribution);
   const subject = toOneLine(def.subject(values));
 
   const submissionField = formData.get(SUBMISSION_FIELD);
@@ -119,6 +122,30 @@ async function run(def: FormDef, request: Request, requestId: string, startedAt:
   });
 
   if (!sent.ok) return refuse(502, 'send_failed', 'error', sent.status);
+
+  const fullName = values.full_name ?? values.name ?? '';
+  const names = splitFullName(fullName);
+  await storeLead(
+    buildLeadRecord(
+      {
+        formType: def.id,
+        firstName: names.firstName,
+        lastName: names.lastName,
+        fullName,
+        email: values.email ?? '',
+        phone: values.phone ?? '',
+        role: leadRole(values.role),
+        listingId: '',
+        listingName: '',
+        propertyAddress: values.property_address ?? '',
+        topic: values.topic ? (def.fields.find((f) => f.name === 'topic')?.options?.[values.topic] ?? values.topic) : '',
+        pageUrl: readPageUrl(formData),
+        attribution,
+      },
+      requestId,
+    ),
+    { route: def.route, requestId },
+  );
 
   writeFormLog('info', {
     ...log,

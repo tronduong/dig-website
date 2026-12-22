@@ -1,4 +1,5 @@
 import { isEmailShape, toOneLine } from './forms/formChecks';
+import { addAttributionFields } from './attribution';
 
 export const OM_EMAIL_KEY = 'dig_om_email';
 export const OM_NAME_KEY = 'dig_om_name';
@@ -164,6 +165,7 @@ export async function sendOmLead(lead: OmLead, fetchImpl: typeof fetch = fetch):
     body.set('listing_id', lead.listingId);
     body.set('count', String(lead.count));
     body.set(OM_HONEYPOT_FIELD, '');
+    addAttributionFields(body);
     const res = await fetchImpl(OM_ROUTE, { method: 'POST', body, keepalive: true });
     return res.ok;
   } catch {

@@ -137,6 +137,10 @@ const robotsContent = robots ?? (noindex ? 'noindex, follow' : 'index, follow, m
     </script>
 
     <script>
+      import { captureVisitInBrowser } from '../lib/attribution';
+      captureVisitInBrowser();
+    </script>
+    <script>
       import { loadGaOnIndexableHost } from '../lib/seo/ga';
       loadGaOnIndexableHost<HTMLScriptElement>(window, document, import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
     </script>
