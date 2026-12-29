@@ -80,6 +80,13 @@ export const RECENT_SALES: RecentSale[] = [
     photo: '/images/recent-sales/maywood-atlantic-slauson.jpg',
   },
   {
+    name: 'Shoeteria',
+    location: 'La Puente, CA',
+    type: 'Single-Tenant Net Lease',
+    sentence: 'DIG closed this Shoeteria net lease property in La Puente, CA in 2026.',
+    photo: '/images/recent-sales/la-puente-shoeteria.jpg',
+  },
+  {
     name: 'Starbucks',
     location: 'Kalamazoo, MI',
     type: 'Single-Tenant Net Lease',
